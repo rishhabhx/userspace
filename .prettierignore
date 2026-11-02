@@ -1,0 +1,8 @@
+.next
+.history
+.husky
+node_modules
+public
+src/registry/__index__.tsx
+registry.json
+registry-stats.json
