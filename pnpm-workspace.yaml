@@ -1,0 +1,9 @@
+allowBuilds:
+  core-js: false
+  esbuild: false
+  msw: false
+  sharp: false
+minimumReleaseAge: 1440
+overrides:
+  '@types/react': 19.3.0
+  '@types/react-dom': 19.3.0
