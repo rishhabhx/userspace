@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "userspace",
+  "homepage": "https://crimzon.dev/components",
+  "items": [
+    {
+      "name": "terminal",
+      "title": "Terminal",
+      "description": "A recorded terminal session, with copyable commands and an optional replay.",
+      "files": [
+        {
+          "path": "src/registry/components/terminal/terminal.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "developer-tools"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    }
+  ]
+}
