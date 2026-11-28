@@ -1,0 +1,107 @@
+---
+title: Terminal
+description: A recorded terminal session, with copyable commands and an optional replay.
+createdAt: 2026-11-28
+updatedAt: 2026-12-01
+new: true
+tags: [developer-tools]
+---
+
+<ComponentPreview name="terminal-demo" />
+
+<DocDependencies name="terminal" />
+
+## Features
+
+- Commands, output and errors, each with its own style.
+- Copies only the commands, ready to paste into a shell.
+- Replays a session by typing the commands out, without shifting the layout.
+- No dependencies.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/terminal
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="terminal" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="terminal" title="components/terminal.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { Terminal } from "@/components/terminal"
+```
+
+```tsx
+<Terminal
+  title="~/src/parser"
+  lines={[
+    { kind: "command", text: "git status --short" },
+    { kind: "output", text: " M src/parser.ts" },
+  ]}
+/>
+```
+
+## Examples
+
+### Replay
+
+Set `replay` to type the commands out once on mount.
+
+<ComponentPreview name="terminal-replay-demo" canReplay />
+
+## API reference
+
+### Terminal
+
+Also accepts every prop of `figure`, except `children` and `title`.
+
+<AutoTypeTable
+  path="src/registry/components/terminal/terminal.tsx"
+  name="TerminalOptions"
+/>
+
+### TerminalLine
+
+<AutoTypeTable
+  path="src/registry/components/terminal/terminal.tsx"
+  name="TerminalLine"
+/>
+
+## Accessibility
+
+- The full session is always in the document, so a replay never hides text from assistive technology.
+- Errors are prefixed with "Error:" for screen readers, so they do not rely on color alone.
+- The session is a labelled, focusable region and can be scrolled with the keyboard.
+- The replay is skipped when the user prefers reduced motion.
+- Prompts are hidden from assistive technology and cannot be selected.
