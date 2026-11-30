@@ -1,0 +1,56 @@
+---
+title: Installing components
+description: Add components to a project with the shadcn CLI, by namespace or by URL.
+createdAt: 2026-11-28
+updatedAt: 2026-12-01
+tags: [registry]
+---
+
+Components are distributed as source code. The shadcn CLI copies the files into your project, and from then on they are yours to edit.
+
+## Requirements
+
+- React 19 and Tailwind CSS v4.
+- A `components.json`, created by `npx shadcn@latest init`.
+
+## By URL
+
+Every item has a JSON file under `/r`, which the CLI can install directly:
+
+```bash
+npx shadcn@latest add {{site}}/r/terminal.json
+```
+
+## By namespace
+
+Register the namespace once in `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "{{namespace}}": "{{site}}/r/{name}.json"
+  }
+}
+```
+
+Then install by name:
+
+```bash
+npx shadcn@latest add {{namespace}}/terminal
+```
+
+## Components and packages
+
+The two sections are distributed differently on purpose:
+
+|          | Components               | Packages                    |
+| -------- | ------------------------ | --------------------------- |
+| Contains | Source files you edit    | Compiled code you depend on |
+| Via      | shadcn CLI               | npm                         |
+| Updates  | Install again and review | Bump the version            |
+
+A component can depend on a package. The CLI then installs the package along with the files.
+
+## For agents
+
+Every page is available as Markdown: append `.md` to its URL, or request it with `Accept: text/markdown`. [llms.txt](/llms.txt) lists all of them.
