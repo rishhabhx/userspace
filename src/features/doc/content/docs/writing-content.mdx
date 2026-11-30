@@ -1,0 +1,88 @@
+---
+title: Writing content
+description: How posts and documentation pages are written, with every feature in use.
+createdAt: 2026-11-28
+updatedAt: 2026-12-01
+tags: [content]
+---
+
+Every page under a section is an MDX file in `src/features/doc/content/<section>/`. The file name is the slug. Restart the dev server after adding a file; edits show up on refresh.
+
+## Frontmatter
+
+Frontmatter is validated, so a missing or misspelled field fails the build and names the file.
+
+```yaml
+---
+title: How a scheduler works
+description: One sentence for lists, search and social previews.
+createdAt: 2026-11-28
+updatedAt: 2026-11-28
+tags: [scheduling, distributed-systems]
+series:
+  name: Building a scheduler
+  order: 1
+draft: true
+---
+```
+
+| Field           | Effect                                                |
+| --------------- | ----------------------------------------------------- |
+| `draft`         | Visible in development only                           |
+| `pinned`        | Listed first                                          |
+| `new`           | Shows a dot in the sidebar                            |
+| `tags`          | Filters on the writing page, and picks related posts  |
+| `series`        | Links the parts of a series in order                  |
+| `status`        | Release status of a package, tool or experiment       |
+| `npm`           | Package name; the version comes from the npm registry |
+| `repo`, `demo`  | Links on the page of a package, tool or experiment    |
+| `license`       | License of a package or tool                          |
+| `compatibility` | A list, for example `Node.js >= 22`                   |
+
+## Code
+
+Code blocks are highlighted and can be copied. Add a title after the language:
+
+```ts title="retry.ts"
+export function backoff(attempt: number, base = 100) {
+  return Math.random() * base * 2 ** attempt
+}
+```
+
+`npm` commands get a tab for each package manager:
+
+```bash
+npm install zod
+```
+
+## Math
+
+Inline math such as $O(n \log n)$ sits in the text. Display math gets its own block:
+
+$$
+W = \frac{\lambda}{\mu(\mu - \lambda)}
+$$
+
+## Diagrams
+
+A `mermaid` fence becomes an SVG at build time. It follows the theme and ships no JavaScript.
+
+```mermaid title="A request through the queue"
+graph LR
+  Client --> API
+  API --> Queue
+  Queue --> Worker
+  Worker --> Store
+```
+
+## Interactive examples
+
+Register an example in `src/registry/examples/_registry.ts` and preview it by name:
+
+<ComponentPreview name="terminal-demo" />
+
+## Callouts
+
+<Callout title="Callouts">
+  For something worth knowing that would interrupt the text.
+</Callout>
