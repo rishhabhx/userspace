@@ -53,7 +53,7 @@ export function DocList({
 function DocBadge({ doc }: { doc: Doc }) {
   const item = publishedItems.find(({ name }) => name === doc.slug)
 
-  if (doc.section === "components" && item) {
+  if (doc.section === "registry" && item) {
     return (
       <span className="shrink-0 font-mono text-xs text-muted-foreground">
         {item.type.replace("registry:", "")}

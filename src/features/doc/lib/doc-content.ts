@@ -19,12 +19,12 @@ const PLACEHOLDERS: Record<string, string> = {
 }
 
 /**
- * The MDX body as rendered. Components get the license section as Markdown, not
+ * The MDX body as rendered. Registry items get the license section as Markdown, not
  * JSX, so the heading has an anchor, a TOC entry and a place in the .md route.
  */
 export function getDocContent(doc: Doc) {
   const content =
-    doc.section === "components"
+    doc.section === "registry"
       ? `${doc.content.trimEnd()}\n\n${LICENSE_SECTION}\n`
       : doc.content
 

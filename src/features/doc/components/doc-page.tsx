@@ -102,7 +102,7 @@ function getDocJsonLd(doc: Doc): WithContext<Thing> {
     return { ...common, "@type": "BlogPosting", mainEntityOfPage: url }
   }
 
-  if (doc.section === "components") {
+  if (doc.section === "registry") {
     return {
       ...common,
       "@type": "SoftwareSourceCode",
@@ -131,7 +131,7 @@ export async function DocPage({
   const { title, itemLabel } = SECTIONS[section]
   const isPost = section === "writing"
   const isComponent =
-    section === "components" &&
+    section === "registry" &&
     publishedItems.some(
       (item) => item.name === slug && item.type === "registry:component"
     )

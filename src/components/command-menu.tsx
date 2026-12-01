@@ -41,12 +41,12 @@ import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 
 import { BrandMark, getMarkSVG } from "./brand/mark"
-import { NewsIcon, ReactIcon, SearchIcon } from "./icons"
+import { NewsIcon, SearchIcon } from "./icons"
 import { Button } from "./ui/button"
 import { Kbd, KbdGroup } from "./ui/kbd"
 
 const SECTION_ICONS: Record<SectionId, React.ReactElement> = {
-  components: <ReactIcon />,
+  registry: <BoxIcon />,
   packages: <PackageIcon />,
   tools: <SquareTerminalIcon />,
   lab: <FlaskConicalIcon />,

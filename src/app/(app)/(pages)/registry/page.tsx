@@ -8,14 +8,14 @@ import {
   SectionIndex,
 } from "@/features/doc/components/section-index"
 
-import { ComponentBenefits } from "./component-benefits"
+import { RegistryBenefits } from "./registry-benefits"
 
-export const metadata: Metadata = getSectionMetadata("components")
+export const metadata: Metadata = getSectionMetadata("registry")
 
 export default function Page() {
   return (
-    <SectionIndex section="components">
-      <ComponentBenefits />
+    <SectionIndex section="registry">
+      <RegistryBenefits />
 
       <div className="h-4" />
 

@@ -9,8 +9,8 @@ import {
 
 export const dynamicParams = false
 
-/** `components` and `writing` have their own pages. */
-const OWN_PAGE = ["components", "writing"]
+/** `registry` and `writing` have their own pages. */
+const OWN_PAGE = ["registry", "writing"]
 
 export function generateStaticParams() {
   return SECTION_IDS.filter((section) => !OWN_PAGE.includes(section)).map(

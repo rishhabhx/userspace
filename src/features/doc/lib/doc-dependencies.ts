@@ -84,7 +84,7 @@ function toRegistryDependency(
   if (localItem) {
     return {
       name: localItem.name,
-      href: docHref("components", localItem.name),
+      href: docHref("registry", localItem.name),
     }
   }
 

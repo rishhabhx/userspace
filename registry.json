@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "userspace",
-  "homepage": "https://crimzon.dev/components",
+  "homepage": "https://crimzon.dev/registry",
   "items": [
     {
       "name": "pixel-font",

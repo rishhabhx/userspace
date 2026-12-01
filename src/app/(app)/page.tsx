@@ -47,9 +47,9 @@ const SECTIONS_IN_ORDER = [
     content: <SectionPanel section="writing" />,
   },
   {
-    id: "components",
+    id: "registry",
     visible: true,
-    content: <SectionPanel section="components" />,
+    content: <SectionPanel section="registry" />,
   },
   {
     id: "packages",

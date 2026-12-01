@@ -34,6 +34,21 @@ const nextConfig: NextConfig = {
           },
         }
       : undefined,
+  // The registry used to live at /components.
+  async redirects() {
+    return [
+      {
+        source: "/components/:path*",
+        destination: "/registry/:path*",
+        permanent: true,
+      },
+      {
+        source: "/components.md",
+        destination: "/registry.md",
+        permanent: true,
+      },
+    ]
+  },
   async rewrites() {
     return {
       // beforeFiles so these run before prerendered pages are served;

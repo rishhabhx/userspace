@@ -25,7 +25,7 @@ export const USER: User = {
   about: `- i'm a 21-year-old undergrad and a founding engineer @ asklexy.
 - i like building tools and designing systems. most of that goes into component registries, packages and dev tools.
 - i'm building userspace, an open-source home for the things i make:
-  - [registry](/components): react components, utilities, config files and [everything else a registry can deliver](/docs/registry). copy the source, own it, change it.
+  - [registry](/registry): react components, utilities, config files and [everything else a registry can deliver](/docs/registry). copy the source, own it, change it.
   - [packages](/packages): small libraries, each with its own version.
   - [dev tools](/tools): cli and tui apps, dashboards and debuggers.
   - [lab](/lab): experiments that may turn into any of the above, or not.

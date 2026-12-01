@@ -97,7 +97,7 @@ describe("getDocDependencies", () => {
         name: "button",
         href: "https://ui.shadcn.com/docs/components/base/button",
       },
-      { name: "local", href: "/components/local" },
+      { name: "local", href: "/registry/local" },
       { name: "@acme/marquee" },
     ])
   })
@@ -128,7 +128,7 @@ describe("component docs", () => {
   // A typo hides the block silently, and a copied doc would show another
   // component's dependencies.
   it("each point DocDependencies at one of their own registry items", () => {
-    const invalidDocs = getDocs("components")
+    const invalidDocs = getDocs("registry")
       .filter((doc) => {
         const name = doc.content.match(
           /<DocDependencies name="([^"]+)" \/>/

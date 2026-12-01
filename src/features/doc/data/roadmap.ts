@@ -8,7 +8,7 @@ export type RoadmapItem = { name: string; description: string }
  * versions or install commands. Remove an entry once its page exists.
  */
 export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
-  components: [
+  registry: [
     { name: "ANSI output", description: "Render ANSI-coloured output." },
     { name: "Log viewer", description: "Streaming, searchable logs." },
     {
@@ -70,7 +70,7 @@ export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
 }
 
 export const EMPTY_STATES: Record<SectionId, string> = {
-  components: "No components published yet.",
+  registry: "Nothing published yet.",
   packages: "No packages published yet.",
   tools: "No tools released yet.",
   lab: "No experiments published yet.",

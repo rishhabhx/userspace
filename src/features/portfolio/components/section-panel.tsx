@@ -20,14 +20,10 @@ export function SectionPanel({
   max?: number
 }) {
   const docs = getDocs(section)
-  const { title } = SECTIONS[section]
+  const { title, allLabel } = SECTIONS[section]
 
   const label =
-    docs.length > 0
-      ? `All ${title.toLowerCase()}`
-      : ROADMAP[section]
-        ? "See the plan"
-        : title
+    docs.length > 0 ? allLabel : ROADMAP[section] ? "See the plan" : title
 
   return (
     <Panel id={section}>

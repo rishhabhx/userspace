@@ -22,7 +22,7 @@ export const publishedItems: Registry["items"] = [
 
 export const registry = {
   name: BRAND.name,
-  homepage: absoluteUrl("/components"),
+  homepage: absoluteUrl("/registry"),
   // Examples drive the previews in the docs and are never published.
   items: [...publishedItems, ...examples],
 } satisfies Registry
