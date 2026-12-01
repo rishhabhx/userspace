@@ -74,7 +74,7 @@ const MENU_LINKS: CommandLink[] = [
 ]
 
 const HOME_LINKS: CommandLink[] = [
-  ["About", "hello"],
+  ["About", "about"],
   ["Experience", "experience"],
   ["Open source", "open-source"],
   ["Stack", "stack"],

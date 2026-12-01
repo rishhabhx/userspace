@@ -1,20 +1,23 @@
 import { Markdown } from "@/components/markdown"
-import { HelloTitle } from "@/features/portfolio/components/hello-title"
 import {
   Panel,
   PanelContent,
   PanelHeader,
+  PanelTitle,
 } from "@/features/portfolio/components/panel"
+import { PanelTitleCopy } from "@/features/portfolio/components/panel-title-copy"
 import { USER } from "@/features/portfolio/data/user"
 
-const ID = "hello"
+const ID = "about"
 
-export function Hello() {
+export function About() {
   return (
     <Panel id={ID}>
       <PanelHeader>
-        <h2 className="sr-only">About</h2>
-        <HelloTitle />
+        <PanelTitle>
+          <a href={`#${ID}`}>whoami</a>
+          <PanelTitleCopy id={ID} />
+        </PanelTitle>
       </PanelHeader>
 
       <PanelContent>
