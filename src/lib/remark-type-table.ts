@@ -32,9 +32,18 @@ export function remarkTypeTable() {
 
 const text = (value: string): UnistNode => ({ type: "text", value })
 const code = (value: string): UnistNode => ({ type: "inlineCode", value })
-const row = (...cells: UnistNode[]): UnistNode => ({
+
+/** Doc comments use backticks for code. */
+const prose = (value: string): UnistNode[] =>
+  value
+    .replace(/\s+/g, " ")
+    .trim()
+    .split("`")
+    .map((part, index) => (index % 2 === 1 ? code(part) : text(part)))
+
+const row = (...cells: UnistNode[][]): UnistNode => ({
   type: "tableRow",
-  children: cells.map((cell) => ({ type: "tableCell", children: [cell] })),
+  children: cells.map((children) => ({ type: "tableCell", children })),
 })
 
 export function toTable(
@@ -43,13 +52,18 @@ export function toTable(
   return {
     type: "table",
     children: [
-      row(text("Prop"), text("Type"), text("Required"), text("Description")),
+      row(
+        [text("Prop")],
+        [text("Type")],
+        [text("Required")],
+        [text("Description")]
+      ),
       ...entries.map((entry) =>
         row(
-          code(entry.name),
-          code(entry.type.replace(/ \| undefined$/, "")),
-          text(entry.required ? "yes" : "no"),
-          text(entry.description.replace(/\s+/g, " ").trim())
+          [code(entry.name)],
+          [code(entry.type.replace(/ \| undefined$/, ""))],
+          [text(entry.required ? "yes" : "no")],
+          prose(entry.description)
         )
       ),
     ],

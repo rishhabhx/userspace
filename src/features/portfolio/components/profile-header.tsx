@@ -1,5 +1,7 @@
+import Image from "next/image"
+import avatar from "@/assets/images/avatar.jpg"
+
 import { BrandIsometric } from "@/components/brand/brand-isometric"
-import { PixelText } from "@/registry/components/pixel-text"
 import { USER } from "@/features/portfolio/data/user"
 
 import { DiameterDimension } from "./diameter-dimension"
@@ -17,10 +19,13 @@ export function ProfileHeader() {
       <div className="flex flex-col sm:row-span-2 sm:row-start-1">
         <div className="screen-line-top mt-auto shrink-0 border-r border-line">
           <div className="-mx-px my-0 flex outline-none">
-            <div className="relative z-10 flex size-30 items-center justify-center rounded-full bg-background dot-grid min-[24rem]:size-32 sm:size-40">
-              <PixelText
-                text={`${USER.firstName[0]}${USER.lastName[0]}`}
-                className="w-1/2"
+            <div className="relative z-10 size-30 rounded-full min-[24rem]:size-32 sm:size-40">
+              <Image
+                className="size-full rounded-[inherit] object-cover select-none"
+                src={avatar}
+                alt="A black cat with half-closed orange eyes"
+                sizes="160px"
+                preload
               />
               <div className="pointer-events-none absolute inset-0 rounded-[inherit] inset-ring-1 inset-ring-foreground dark:inset-ring-foreground/20" />
 

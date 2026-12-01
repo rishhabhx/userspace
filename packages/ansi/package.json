@@ -1,0 +1,46 @@
+{
+  "name": "@userspace-dev/ansi",
+  "version": "0.1.0",
+  "description": "Parse, clean and render terminal output for the web and for agents.",
+  "keywords": [
+    "ansi",
+    "terminal",
+    "escape-codes",
+    "parser",
+    "streaming",
+    "logs",
+    "agents",
+    "llm"
+  ],
+  "license": "MIT",
+  "author": "Rishabh Prashar",
+  "homepage": "https://crimzon.dev/packages/ansi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishhabhx/userspace.git",
+    "directory": "packages/ansi"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

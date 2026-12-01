@@ -16,7 +16,7 @@ describe("toTable", () => {
               name: "kind",
               type: '"a" | "b"',
               required: true,
-              description: "Which\none.",
+              description: "Which\n`one`.",
             },
             {
               name: "title",
@@ -30,7 +30,7 @@ describe("toTable", () => {
 
     expect(markdown).toContain("| `kind`")
     expect(markdown).toContain('`"a" \\| "b"`')
-    expect(markdown).toContain("Which one.")
+    expect(markdown).toContain("Which `one`.")
     expect(markdown).not.toContain("undefined")
   })
 })

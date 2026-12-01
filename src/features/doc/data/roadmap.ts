@@ -31,10 +31,6 @@ export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
   ],
   packages: [
     {
-      name: `${BRAND.npmScope}/ansi`,
-      description: "ANSI parsing and formatting.",
-    },
-    {
       name: `${BRAND.npmScope}/retry`,
       description: "Retry strategies and backoff.",
     },

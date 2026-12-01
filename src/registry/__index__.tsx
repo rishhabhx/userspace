@@ -190,4 +190,21 @@ export const Index: Record<string, any> = {
     categories: undefined,
     meta: undefined,
   },
+  "ansi-agent-demo": {
+    name: "ansi-agent-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/ansi-agent-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/ansi-agent-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "ansi-agent-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
 }
