@@ -1,6 +1,8 @@
+import avatar from "@/assets/images/avatar.jpg"
 import type { Person } from "schema-dts"
 
 import { SITE_INFO } from "@/config/site"
+import { absoluteUrl } from "@/lib/utils"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 import { USER } from "@/features/portfolio/data/user"
 
@@ -22,6 +24,7 @@ export const personJsonLd: Person = {
   familyName: USER.lastName,
   description: SITE_INFO.description,
   jobTitle: USER.jobTitle,
+  image: absoluteUrl(avatar.src),
   url: SITE_INFO.url,
   // Public profiles opt in via their `sameAs` flag.
   sameAs: SOCIAL_LINKS.filter((link) => link.sameAs).map((link) => link.href),
