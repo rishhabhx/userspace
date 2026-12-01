@@ -21,7 +21,7 @@ export function About() {
       </PanelHeader>
 
       <PanelContent>
-        <div className="typeset typeset-description [&_li]:ps-0.5 [&_ul]:ps-3.5">
+        <div className="typeset typeset-description [&_li]:ps-0.5 [&_ul]:ps-3.5 [&_ul_ul]:list-['-__']">
           <Markdown>{USER.about}</Markdown>
         </div>
       </PanelContent>

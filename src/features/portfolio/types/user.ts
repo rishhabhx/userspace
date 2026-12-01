@@ -6,6 +6,8 @@ export type User = {
   bio: string
   /** Short phrases swapped in the profile header */
   taglines: string[]
+  /** Where the work lives, shown like a path */
+  directory: string
   /** General location for display */
   location: string
   /** Base64 encoded, so it never appears as plain text in the served HTML */

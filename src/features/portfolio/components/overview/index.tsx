@@ -1,4 +1,4 @@
-import { MapPinIcon } from "lucide-react"
+import { FolderIcon, MapPinIcon } from "lucide-react"
 
 import { USER } from "@/features/portfolio/data/user"
 
@@ -17,6 +17,16 @@ export function Overview() {
         {USER.jobs.map((job) => (
           <JobItem key={job.experienceId} {...job} />
         ))}
+
+        <IntroItem>
+          <IntroItemIcon>
+            <FolderIcon />
+          </IntroItemIcon>
+          <IntroItemContent>
+            <span className="sr-only">Working directory: </span>
+            {USER.directory}
+          </IntroItemContent>
+        </IntroItem>
 
         <IntroItem>
           <IntroItemIcon>
