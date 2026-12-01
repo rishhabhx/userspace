@@ -1,4 +1,6 @@
-import { BrandMarkIsometric } from "@/components/brand/mark-isometric"
+import { BRAND } from "@/config/site"
+import { IsometricBitmap } from "@/components/brand/isometric-bitmap"
+import { textBitmap } from "@/components/brand/pixel-font"
 import { PixelText } from "@/components/brand/pixel-text"
 import { USER } from "@/features/portfolio/data/user"
 
@@ -9,8 +11,8 @@ export function ProfileHeader() {
   return (
     <div className="screen-line-top screen-line-bottom grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] overflow-y-clip border-x border-x-line after:z-1">
       <figure className="relative col-span-2 flex justify-center px-2 py-6 sm:col-span-1 sm:col-start-2 sm:p-8">
-        <div className="w-full max-w-md">
-          <BrandMarkIsometric />
+        <div className="w-full max-w-xl">
+          <IsometricBitmap bitmap={textBitmap(BRAND.name)} />
         </div>
       </figure>
 
