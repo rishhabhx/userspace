@@ -33,6 +33,23 @@ export const Index: Record<string, any> = {
     categories: ["content"],
     meta: undefined,
   },
+  "ansi-output": {
+    name: "ansi-output",
+    description: "Terminal output with its colors, links and redrawn lines, as it arrives.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/ansi-output/ansi-output.tsx",
+      type: "registry:component",
+      target: "@components/ansi-output.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/ansi-output/ansi-output.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "ansi-output"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["developer-tools"],
+    meta: undefined,
+  },
   "terminal": {
     name: "terminal",
     description: "A recorded terminal session, with copyable commands and an optional replay.",
@@ -202,6 +219,23 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/ansi-agent-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "ansi-agent-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "ansi-output-demo": {
+    name: "ansi-output-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/ansi-output-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/ansi-output-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "ansi-output-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,

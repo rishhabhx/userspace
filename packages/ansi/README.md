@@ -96,7 +96,7 @@ response.body
 
 ## Colors
 
-A color is a palette index from 0 to 255 or a hex string. The 16 named colors use the CSS variables `--ansi-0` to `--ansi-15` when you define them. Otherwise they come from a palette that follows `color-scheme` and has a contrast of at least 4.5:1 on white and near-black.
+A color is a palette index from 0 to 255 or a hex string. The 16 named colors use the CSS variables `--ansi-0` to `--ansi-15` when you define them. Otherwise they come from a palette that follows `color-scheme` and has a contrast of at least 4.5:1 on white and near-black. Text on a background turns black or white where it would be hard to read, unless the program chose both colors exactly. Define `--ansi-foreground` and `--ansi-background` as well when you theme backgrounds.
 
 ## Security
 

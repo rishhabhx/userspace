@@ -7,7 +7,9 @@ import {
   toHex,
   toHtml,
   toText,
+  type Color,
   type Segment,
+  type Style,
 } from "./index.ts"
 
 const ESC = "\x1b"
@@ -147,6 +149,58 @@ describe("createAnsiStream", () => {
       { text: "a", style: {} },
       { text: "b", style: { fg: 1 } },
     ])
+  })
+})
+
+describe("text on a background", () => {
+  const named = Array.from({ length: 16 }, (_, index) => index)
+
+  /** The light and dark value a browser without overrides would use. */
+  function shades(value: string | undefined) {
+    const colors = value?.match(/#[0-9a-f]{6}/g) ?? []
+    return { light: colors[0] ?? "", dark: colors[1] ?? colors[0] ?? "" }
+  }
+
+  function expectReadable(style: Style) {
+    const css = toCss(style)
+    const text = shades(css.color)
+    const background = shades(css.backgroundColor)
+    expect(contrast(text.light, background.light)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(text.dark, background.dark)).toBeGreaterThanOrEqual(4.5)
+  }
+
+  it("is readable for every pair of named colors", () => {
+    for (const bg of named) {
+      expectReadable({ bg })
+      for (const fg of named) {
+        expectReadable({ fg, bg })
+        expectReadable({ fg, bg, inverse: true })
+      }
+    }
+  })
+
+  it("is readable when only one color is exact", () => {
+    const exacts: Color[] = ["#000000", "#777777", "#ffffff", 16, 208, 244]
+
+    for (const color of named) {
+      for (const exact of exacts) {
+        expectReadable({ fg: color, bg: exact })
+        expectReadable({ fg: exact, bg: color })
+        expectReadable({ bg: exact })
+      }
+    }
+  })
+
+  it("keeps colors that are readable or exact", () => {
+    expect(toCss({ fg: "#ffffff", bg: 0 }).color).toContain("#ffffff")
+    expect(toCss({ fg: "#111111", bg: "#222222" }).color).toBe("#111111")
+    expect(toCss({ fg: 17, bg: 18 }).color).toBe("#00005f")
+  })
+
+  it("leaves themes in charge", () => {
+    expect(toCss({ fg: 0, bg: 2 }).color).toMatch(/^var\(--ansi-0, /)
+    expect(toCss({ bg: 2 }).color).toMatch(/^var\(--ansi-foreground, /)
+    expect(toCss({ fg: 1 })).not.toHaveProperty("backgroundColor")
   })
 })
 

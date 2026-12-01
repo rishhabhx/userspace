@@ -1,0 +1,128 @@
+---
+title: ANSI output
+description: Terminal output with its colors, links and redrawn lines, as it arrives.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [developer-tools, terminal, agents]
+---
+
+<ComponentPreview name="ansi-output-demo" canReplay />
+
+<DocDependencies name="ansi-output" />
+
+## Features
+
+- Shows output from agents, CI and any other process as it arrives.
+- Spinners, progress bars and redrawn lines end up as the lines a person would see.
+- Stays at the end, unless the reader scrolled up.
+- Only renders lines that changed, and keeps the last 5000 by default.
+- Readable colors in light and dark mode, and safe links.
+
+It is the interface to [ansi](/packages/ansi), which does the parsing.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/ansi-output
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="ansi-output" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install @userspace-dev/ansi
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="ansi-output" title="components/ansi-output.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { AnsiOutput, useAnsiScreen } from "@/components/ansi-output"
+```
+
+Finished output, or text that grows:
+
+```tsx
+<AnsiOutput text={output} />
+```
+
+Output that arrives in chunks, without keeping the raw text:
+
+```tsx
+function Log({ socket }: { socket: WebSocket }) {
+  const { lines, droppedLines, write } = useAnsiScreen()
+
+  useEffect(() => {
+    const onMessage = ({ data }: MessageEvent<string>) => write(data)
+    socket.addEventListener("message", onMessage)
+    return () => socket.removeEventListener("message", onMessage)
+  }, [socket, write])
+
+  return <AnsiOutput lines={lines} droppedLines={droppedLines} />
+}
+```
+
+Pass the size of the PTY, if there is one, so that redrawn lines land where they should:
+
+```tsx
+<AnsiOutput text={output} screen={{ columns: 120, rows: 40 }} />
+```
+
+## Theming
+
+The 16 named colors read `--ansi-0` to `--ansi-15`. Without them, a palette follows `color-scheme`. Define `--ansi-foreground` and `--ansi-background` as well when you theme backgrounds.
+
+```css
+:root {
+  --ansi-1: oklch(0.58 0.22 27);
+}
+```
+
+## API reference
+
+### AnsiOutput
+
+Also accepts every prop of `pre`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/ansi-output/ansi-output.tsx"
+  name="AnsiOutputOptions"
+/>
+
+### useAnsiScreen
+
+Takes the same options as `createScreen` and reads them once. Returns `lines`, `droppedLines`, `write` and `reset`.
+
+## Accessibility
+
+- The output is a labelled, focusable region and can be scrolled with the keyboard.
+- New lines are not announced, since a busy log would never stop. Announce the outcome yourself, for example with `role="status"`.
+- Default colors have a contrast of at least 4.5:1 on white and near-black, and so has text on a colored background from ansi 0.1.1 on.

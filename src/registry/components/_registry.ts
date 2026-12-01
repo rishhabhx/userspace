@@ -3,6 +3,22 @@ import type { Registry } from "shadcn/schema"
 
 export const components: Registry["items"] = [
   {
+    name: "ansi-output",
+    type: "registry:component",
+    title: "ANSI output",
+    description:
+      "Terminal output with its colors, links and redrawn lines, as it arrives.",
+    dependencies: ["@userspace-dev/ansi"],
+    files: [
+      {
+        path: "components/ansi-output/ansi-output.tsx",
+        type: "registry:component",
+        target: "@components/ansi-output.tsx",
+      },
+    ],
+    categories: ["developer-tools"],
+  },
+  {
     name: "terminal",
     type: "registry:component",
     title: "Terminal",

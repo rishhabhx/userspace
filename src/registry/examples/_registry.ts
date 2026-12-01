@@ -6,6 +6,7 @@ export const examples: Registry["items"] = [
   "pixel-text-demo",
   "isometric-text-demo",
   "ansi-agent-demo",
+  "ansi-output-demo",
 ].map((name) => ({
   name,
   type: "registry:example",
