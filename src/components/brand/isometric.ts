@@ -1,7 +1,13 @@
 import type { Bitmap, Cell } from "./pixel-font"
 
-const COS = Math.cos(Math.PI / 6)
-const SIN = Math.sin(Math.PI / 6)
+const degrees = (value: number) => (value * Math.PI) / 180
+
+/**
+ * Rows climb gently and columns fall steeply, so a long word stays low without
+ * its letters getting smaller.
+ */
+const ROW = { cos: Math.cos(degrees(15)), sin: Math.sin(degrees(15)) }
+const COLUMN = { cos: Math.cos(degrees(42)), sin: Math.sin(degrees(42)) }
 
 /** Drawn at this size, so strokes and hatch keep their weight for any bitmap. */
 const VIEW_WIDTH = 560
@@ -24,13 +30,18 @@ export type CellPaths = {
  * Projects a bitmap so its rows climb from the bottom left to the top right.
  * The viewer sees the left and the bottom face of every block.
  */
-export function createIsometric({ cells, width, height }: Bitmap) {
-  const unit = (VIEW_WIDTH - PADDING * 2) / ((width + height) * COS)
+export function createIsometric(
+  { cells, width, height }: Bitmap,
+  /** Columns to run a guide line through. */
+  guideColumns: number[] = []
+) {
+  const unit =
+    (VIEW_WIDTH - PADDING * 2) / (width * ROW.cos + height * COLUMN.cos)
   const depth = unit * depthInCells(unit)
 
-  const offsetY = width * unit * SIN + depth + PADDING
+  const offsetY = width * unit * ROW.sin + depth + PADDING
   const viewHeight = Math.ceil(
-    (width + height) * unit * SIN + depth + PADDING * 2
+    (width * ROW.sin + height * COLUMN.sin) * unit + depth + PADDING * 2
   )
 
   const lit = new Set(cells.map(({ x, y }) => `${x},${y}`))
@@ -38,14 +49,23 @@ export function createIsometric({ cells, width, height }: Bitmap) {
 
   /** A point on the plane, `z` above the ground. */
   const point = (x: number, y: number, z: number) =>
-    `${((x + y) * unit * COS + PADDING).toFixed(2)} ${(
-      (y - x) * unit * SIN +
+    `${((x * ROW.cos + y * COLUMN.cos) * unit + PADDING).toFixed(2)} ${(
+      (y * COLUMN.sin - x * ROW.sin) * unit +
       offsetY -
       z
     ).toFixed(2)}`
 
   const polygon = (...points: string[]) => `M${points.join("L")}Z`
   const line = (from: string, to: string) => `M${from}L${to}`
+
+  // Long enough to leave the page on both sides; the header clips them.
+  const far = 2000 / unit
+  const guides = [
+    ...guideColumns.map((x) => line(point(x, -far, 0), point(x, far, 0))),
+    ...(guideColumns.length > 0
+      ? [0, height].map((y) => line(point(-far, y, 0), point(far, y, 0)))
+      : []),
+  ].join("")
 
   const topFill: Path = (z) =>
     cells
@@ -115,6 +135,7 @@ export function createIsometric({ cells, width, height }: Bitmap) {
     viewWidth: VIEW_WIDTH,
     viewHeight,
     depth,
+    guides,
     topFill,
     topOutline,
     // Painter's order: cells further from the viewer are drawn first. A cell

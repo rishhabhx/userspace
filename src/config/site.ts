@@ -7,10 +7,14 @@ import { USER } from "@/features/portfolio/data/user"
 
 /**
  * Provisional identity for the open-source libraries and developer tools. The
- * wordmark is drawn from `name`, so renaming it here is enough.
+ * wordmark is drawn from it, so renaming it here is enough.
  */
+const BRAND_WORDS = ["user", "space"]
+
 export const BRAND = {
-  name: "userspace",
+  name: BRAND_WORDS.join(""),
+  /** Guide lines mark the first letter of each word in the header. */
+  words: BRAND_WORDS,
   /** Scope of the npm packages; `@userspace` is taken on npm. */
   npmScope: "@userspace-dev",
   description: "Open-source components, packages and developer tools.",

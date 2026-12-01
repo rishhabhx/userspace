@@ -64,11 +64,14 @@ export function parseBitmap(rows: string): Bitmap {
 const GLYPH_WIDTH = 5
 const TRACKING = 1
 
+/** The column where the glyph at `index` starts. */
+export const glyphColumn = (index: number) => index * (GLYPH_WIDTH + TRACKING)
+
 /** Sets `text` on the pixel grid, cropped to the rows it uses. */
 export function textBitmap(text: string): Bitmap {
   const cells = [...text.toLowerCase()].flatMap((char, index) =>
     parseBitmap(GLYPHS[char] ?? GLYPHS["-"]).cells.map((cell) => ({
-      x: cell.x + index * (GLYPH_WIDTH + TRACKING),
+      x: cell.x + glyphColumn(index),
       y: cell.y,
     }))
   )

@@ -40,6 +40,13 @@ describe("createIsometric", () => {
     expect(second[1]).toBeLessThan(first[1])
   })
 
+  it("runs a guide through each column, and along both edges", () => {
+    const bitmap = textBitmap("userspace")
+
+    expect(segments(createIsometric(bitmap).guides)).toBe(0)
+    expect(segments(createIsometric(bitmap, [0, 24]).guides)).toBe(4)
+  })
+
   it("draws far cells first and keeps the same width for any bitmap", () => {
     const text = createIsometric(textBitmap("userspace"))
     const keys = text.cells.map((cell) => cell.key.split("-").map(Number))

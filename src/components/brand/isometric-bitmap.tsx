@@ -25,7 +25,13 @@ const SPRING = { stiffness: 300, damping: 30, mass: 0.1 }
  * A bitmap extruded into blocks. The edges light up towards the cursor, and a
  * press pushes the blocks down.
  */
-export function IsometricBitmap({ bitmap }: { bitmap: Bitmap }) {
+export function IsometricBitmap({
+  bitmap,
+  guideColumns,
+}: {
+  bitmap: Bitmap
+  guideColumns?: number[]
+}) {
   const id = useId()
   const hatchId = `isometric-hatch-${id}`
   const glowId = `isometric-glow-${id}`
@@ -37,10 +43,8 @@ export function IsometricBitmap({ bitmap }: { bitmap: Bitmap }) {
   const shouldReduceMotion = useReducedMotion()
   const isInView = useInView(ref, { margin: "80px" })
 
-  const { viewWidth, viewHeight, depth, topFill, topOutline, cells } = useMemo(
-    () => createIsometric(bitmap),
-    [bitmap]
-  )
+  const { viewWidth, viewHeight, depth, guides, topFill, topOutline, cells } =
+    useMemo(() => createIsometric(bitmap, guideColumns), [bitmap, guideColumns])
 
   const z = useMotionValue(depth)
   const fill = useTransform(z, topFill)
@@ -127,6 +131,10 @@ export function IsometricBitmap({ bitmap }: { bitmap: Bitmap }) {
           />
         </motion.radialGradient>
       </defs>
+
+      {guides && (
+        <path className="stroke-line" d={guides} strokeDasharray="4 2" />
+      )}
 
       <g strokeLinejoin="round" strokeLinecap="round">
         {cells.map((cell) => (
