@@ -31,25 +31,25 @@ export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
   ],
   packages: [
     {
-      name: `@${BRAND.name}/ansi`,
+      name: `${BRAND.npmScope}/ansi`,
       description: "ANSI parsing and formatting.",
     },
     {
-      name: `@${BRAND.name}/retry`,
+      name: `${BRAND.npmScope}/retry`,
       description: "Retry strategies and backoff.",
     },
-    { name: `@${BRAND.name}/logger`, description: "Structured logging." },
+    { name: `${BRAND.npmScope}/logger`, description: "Structured logging." },
     {
-      name: `@${BRAND.name}/worktree`,
+      name: `${BRAND.npmScope}/worktree`,
       description: "Git worktree management.",
     },
-    { name: `@${BRAND.name}/stream`, description: "Streaming utilities." },
+    { name: `${BRAND.npmScope}/stream`, description: "Streaming utilities." },
     {
-      name: `@${BRAND.name}/agent-core`,
+      name: `${BRAND.npmScope}/agent-core`,
       description: "Agent execution primitives.",
     },
     {
-      name: `@${BRAND.name}/tokenizer`,
+      name: `${BRAND.npmScope}/tokenizer`,
       description: "Token management utilities.",
     },
   ],

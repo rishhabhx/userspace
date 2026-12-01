@@ -11,6 +11,8 @@ import { USER } from "@/features/portfolio/data/user"
  */
 export const BRAND = {
   name: "userspace",
+  /** Scope of the npm packages; `@userspace` is taken on npm. */
+  npmScope: "@userspace-dev",
   description: "Open-source components, packages and developer tools.",
 }
 
