@@ -19,7 +19,8 @@ export const EXPERIENCES: Experience[] = [
         icon: <CodeXmlIcon />,
         employmentPeriod: { start: "05.2025" },
         isExpanded: true,
-        description: `- [asklexy](https://www.asklexy.me): an ai career platform. voice mock interviews, coding rounds in real codebases, job discovery with recruiter outreach, resume tools, and a language tutor you can call on the phone.
+        description: `- building the world's best way to get hired.
+- [asklexy](https://www.asklexy.me): an ai career platform. voice mock interviews, coding rounds in real codebases, job discovery with recruiter outreach, resume tools, and a language tutor you can call on the phone.
 - [asklexyhire](https://www.asklexyhire.ai): ai screening for recruiters. multi-round interviews from a job description, scored reports, and a silent copilot for live interviews.`,
       },
     ],
