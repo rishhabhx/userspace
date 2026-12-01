@@ -1,6 +1,6 @@
 import type { SocialProfile } from "@/features/portfolio/types/social-links"
 
-export type SocialName = "github" | "x" | "linkedin"
+export type SocialName = "github" | "x" | "linkedin" | "discord"
 
 /**
  * Every surface (home, footer, command menu, JSON-LD) reads this list and hides
@@ -24,6 +24,11 @@ const SOCIAL: Partial<Record<SocialName, SocialProfile>> = {
     handle: "rishabh-prashar-996b902b0",
     href: "https://www.linkedin.com/in/rishabh-prashar-996b902b0/",
     sameAs: true,
+  },
+  discord: {
+    title: "Discord",
+    handle: "crimzonwq",
+    href: "https://discord.com/users/1005804673443299459",
   },
 }
 
