@@ -45,13 +45,29 @@ The registry can publish every kind listed in `src/registry/kinds.ts`. These ste
 
 Write `{{namespace}}` and `{{site}}` in content instead of the registry namespace and the site URL.
 
-## Publishing a package
+## Packages
 
-There are no packages yet, so there is no workspace either. With the first one:
+npm packages live in `packages/` and are versioned independently. Work in another language gets its own repository.
 
-1. Add `packages/*` to `pnpm-workspace.yaml` and create `packages/<name>/`. The site can stay at the root.
-2. Add [Changesets](https://github.com/changesets/changesets) for versions and changelogs.
-3. Publish from CI with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), without long-lived tokens.
-4. Add `src/features/doc/content/packages/<name>.mdx` with the `npm` field set. The latest version is read from npm.
+The site imports package sources directly (`paths` in `tsconfig.json`), so nothing has to be built for development.
 
-Packages are published under `@userspace-dev` (`BRAND.npmScope` in `src/config/site.ts`), which has to be registered on npm first. The registry namespace stays `@userspace`; it is set in the `components.json` of each project and is independent of npm.
+```bash
+pnpm vitest packages/ansi
+pnpm packages:build
+```
+
+A change that users will notice needs a changeset:
+
+```bash
+pnpm changeset
+```
+
+To release:
+
+1. `pnpm changeset version` bumps the version and writes the changelog. Commit both.
+2. Merge into `master`.
+3. Start the Release workflow by hand. It publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token.
+
+The first version of a package is published by hand with `npm publish --access public`, since trusted publishing is configured on the page of an existing package.
+
+Packages are published under `@userspace-dev` (`BRAND.npmScope` in `src/config/site.ts`). The registry namespace stays `@userspace`; it is set in the `components.json` of each project and is independent of npm.

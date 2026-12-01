@@ -47,6 +47,9 @@ jobs:
       - name: Test
         run: pnpm test:run
 
+      - name: Build packages
+        run: pnpm packages:build
+
       - name: Registry is up to date
         run: |
           pnpm registry:build
