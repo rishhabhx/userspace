@@ -1,6 +1,6 @@
 {
   "name": "@userspace-dev/ansi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parse, clean and render terminal output for the web and for agents.",
   "keywords": [
     "ansi",

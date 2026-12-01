@@ -49,3 +49,39 @@ export function toHex(color: Color): string {
   const gray = 8 + (color - 232) * 10
   return hex(gray, gray, gray)
 }
+
+/** The color on light and on dark pages. Only named colors differ. */
+export function toShades(color: Color): PaletteEntry {
+  const named = typeof color === "number" ? DEFAULT_PALETTE[color] : undefined
+  const shade = named ? "" : toHex(color)
+
+  return named ?? { light: shade, dark: shade }
+}
+
+const MIN_CONTRAST = 4.5
+
+/** The text color itself, or black or white where it would be hard to read. */
+export function legible(text: string | undefined, background: string) {
+  if (text && contrast(text, background) >= MIN_CONTRAST) {
+    return text
+  }
+
+  return contrast("#000000", background) > contrast("#ffffff", background)
+    ? "#000000"
+    : "#ffffff"
+}
+
+/** WCAG contrast ratio. */
+function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+function luminance(color: string) {
+  const channel = (start: number) => {
+    const value = parseInt(color.slice(start, start + 2), 16) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  }
+
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+}

@@ -1,5 +1,5 @@
 import { isAllowed, SAFE_PROTOCOLS } from "./link.ts"
-import { DEFAULT_PALETTE, toHex } from "./palette.ts"
+import { legible, toShades, type PaletteEntry } from "./palette.ts"
 import { parse, type Segment } from "./parser.ts"
 import type { Color, Style } from "./style.ts"
 
@@ -12,18 +12,24 @@ export type HtmlOptions = {
  * The style as CSS properties in camelCase, ready for React's `style`.
  *
  * The 16 named colors read `--ansi-0` to `--ansi-15`, so a theme can override
- * them, and fall back to a palette that follows `color-scheme`.
+ * them, and fall back to a palette that follows `color-scheme`. Text on a
+ * background turns black or white where it would be hard to read, unless the
+ * program chose both colors exactly.
  */
 export function toCss(style: Style): Record<string, string> {
   const css: Record<string, string> = {}
 
-  let color = style.fg === undefined ? undefined : toCssColor(style.fg)
-  let background = style.bg === undefined ? undefined : toCssColor(style.bg)
+  const fg = style.inverse ? style.bg : style.fg
+  const bg = style.inverse ? style.fg : style.bg
+
+  let color = fg === undefined ? undefined : toCssColor(fg, bg)
+  let background = bg === undefined ? undefined : toCssColor(bg)
 
   if (style.inverse) {
-    const swapped = background ?? "var(--ansi-background, Canvas)"
-    background = color ?? "var(--ansi-foreground, CanvasText)"
-    color = swapped
+    color ??= "var(--ansi-background, Canvas)"
+    background ??= "var(--ansi-foreground, CanvasText)"
+  } else if (bg !== undefined) {
+    color ??= `var(--ansi-foreground, ${toTextColor(undefined, bg)})`
   }
 
   if (color) css.color = color
@@ -55,13 +61,27 @@ export function toCss(style: Style): Record<string, string> {
   return css
 }
 
-function toCssColor(color: Color) {
-  const named = typeof color === "number" ? DEFAULT_PALETTE[color] : undefined
+const isNamed = (color: Color) => typeof color === "number" && color < 16
 
-  return named
-    ? `var(--ansi-${color}, light-dark(${named.light}, ${named.dark}))`
-    : toHex(color)
+function toCssColor(color: Color, on?: Color) {
+  const adjusts = on !== undefined && (isNamed(color) || isNamed(on))
+  const value = adjusts ? toTextColor(color, on) : lightDark(toShades(color))
+
+  return isNamed(color) ? `var(--ansi-${color}, ${value})` : value
 }
+
+function toTextColor(color: Color | undefined, on: Color) {
+  const text = color === undefined ? undefined : toShades(color)
+  const background = toShades(on)
+
+  return lightDark({
+    light: legible(text?.light, background.light),
+    dark: legible(text?.dark, background.dark),
+  })
+}
+
+const lightDark = ({ light, dark }: PaletteEntry) =>
+  light === dark ? light : `light-dark(${light}, ${dark})`
 
 /**
  * Renders output as HTML for `<pre>`. Text and attributes are escaped and links
