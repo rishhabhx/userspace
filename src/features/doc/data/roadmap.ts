@@ -9,7 +9,6 @@ export type RoadmapItem = { name: string; description: string }
  */
 export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
   registry: [
-    { name: "ANSI output", description: "Render ANSI-coloured output." },
     { name: "Log viewer", description: "Streaming, searchable logs." },
     {
       name: "Agent timeline",

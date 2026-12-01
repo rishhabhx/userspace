@@ -38,6 +38,26 @@
       "author": "Rishabh Prashar"
     },
     {
+      "name": "ansi-output",
+      "title": "ANSI output",
+      "description": "Terminal output with its colors, links and redrawn lines, as it arrives.",
+      "dependencies": [
+        "@userspace-dev/ansi"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/ansi-output/ansi-output.tsx",
+          "type": "registry:component",
+          "target": "@components/ansi-output.tsx"
+        }
+      ],
+      "categories": [
+        "developer-tools"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
       "name": "terminal",
       "title": "Terminal",
       "description": "A recorded terminal session, with copyable commands and an optional replay.",

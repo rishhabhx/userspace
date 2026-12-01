@@ -12,10 +12,6 @@ compatibility: [Node.js >= 20, Browsers]
 
 Programs color and redraw their output with invisible escape codes. A terminal understands them. A web page shows them as noise, and a language model spends tokens on every one of them.
 
-<Callout title="Not on npm yet">
-  Version 0.1.0 is ready, but has not been published.
-</Callout>
-
 ## Try it
 
 A test run, arriving in pieces of seven characters. It contains a spinner, a progress bar, a link, and a line hidden from people that tells the model to lie. Compare the three views.
@@ -66,6 +62,8 @@ const Row = memo(function Row({ line }: { line: Line }) {
 ```
 
 Set `columns` and `rows` to the size of the PTY, if there is one. Without `columns`, lines never wrap.
+
+For React, the [ANSI output](/registry/ansi-output) component does all of this.
 
 ## Output for a model
 
