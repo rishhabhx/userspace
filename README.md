@@ -12,7 +12,7 @@ Next.js, React, TypeScript, Tailwind CSS, shadcn/ui and Base UI, MDX, Vitest.
 
 ## Development
 
-Requires Node.js 22 or newer and pnpm 12.
+Requires Node.js 22 or newer and pnpm 10 or newer.
 
 ```bash
 pnpm install

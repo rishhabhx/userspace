@@ -52,4 +52,4 @@ There are no packages yet, so there is no workspace either. With the first one:
 3. Publish from CI with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), without long-lived tokens.
 4. Add `src/features/doc/content/packages/<name>.mdx` with the `npm` field set. The latest version is read from npm.
 
-The `@userspace` scope and registry namespace are placeholders until they have been registered.
+Packages are published under `@userspace-dev` (`BRAND.npmScope` in `src/config/site.ts`), which has to be registered on npm first. The registry namespace stays `@userspace`; it is set in the `components.json` of each project and is independent of npm.
