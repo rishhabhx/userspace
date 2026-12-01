@@ -1,0 +1,147 @@
+---
+title: ansi
+description: Parse, clean and render terminal output for the web and for agents.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [terminal, agents]
+status: experimental
+npm: "@userspace-dev/ansi"
+license: MIT
+compatibility: [Node.js >= 20, Browsers]
+---
+
+Programs color and redraw their output with invisible escape codes. A terminal understands them. A web page shows them as noise, and a language model spends tokens on every one of them.
+
+<Callout title="Not on npm yet">
+  Version 0.1.0 is ready, but has not been published.
+</Callout>
+
+## Try it
+
+A test run, arriving in pieces of seven characters. It contains a spinner, a progress bar, a link, and a line hidden from people that tells the model to lie. Compare the three views.
+
+<ComponentPreview name="ansi-agent-demo" canReplay />
+
+## Features
+
+- Streams: output can be cut anywhere, even inside an escape code or a character.
+- Follows the cursor: spinners, progress bars and redrawn lines become the lines a person would see.
+- Plain text for models, within a line budget and without concealed text.
+- Safe HTML and React styles, with readable colors in light and dark mode.
+- No dependencies, and you only ship what you import.
+
+## Installation
+
+```bash
+npm install @userspace-dev/ansi
+```
+
+## Live output
+
+`createScreen` keeps what is on screen. Unchanged lines keep their identity and their `id`, so React can skip them.
+
+```tsx
+import { createScreen, toCss } from "@userspace-dev/ansi"
+
+const screen = createScreen({ maxLines: 5000 })
+
+socket.onmessage = ({ data }) => {
+  screen.write(data)
+  render(screen.lines())
+}
+```
+
+```tsx
+const Row = memo(function Row({ line }: { line: Line }) {
+  return (
+    <div>
+      {line.segments.map((segment, i) => (
+        <span key={i} style={toCss(segment.style)}>
+          {segment.text}
+        </span>
+      ))}
+    </div>
+  )
+})
+```
+
+Set `columns` and `rows` to the size of the PTY, if there is one. Without `columns`, lines never wrap.
+
+## Output for a model
+
+```ts
+import { toText } from "@userspace-dev/ansi"
+
+toText(output, { maxLines: 200 })
+```
+
+A hundred spinner frames become one line. Longer output keeps its start and, mostly, its end, where errors tend to be.
+
+Concealed text is dropped by default. A person reviewing the same output never sees it, so it can carry instructions meant only for the model. Pass `hidden: "keep"` to include it.
+
+## Finished output
+
+```ts
+import { toHtml } from "@userspace-dev/ansi"
+
+pre.innerHTML = toHtml(output)
+```
+
+## Streams
+
+```ts
+import { createAnsiStream } from "@userspace-dev/ansi"
+
+response.body
+  .pipeThrough(new TextDecoderStream())
+  .pipeThrough(createAnsiStream())
+```
+
+## Which function to use
+
+| Function                                    | Use it for                               |
+| ------------------------------------------- | ---------------------------------------- |
+| `createScreen`                              | Live output that moves the cursor        |
+| `toText`                                    | Models, search and plain logs            |
+| `toHtml`, `toCss`                           | Rendering on a page                      |
+| `parse`, `createParser`, `createAnsiStream` | Styled segments, without cursor movement |
+| `strip`                                     | Removing codes and keeping all text      |
+
+## API reference
+
+### ScreenOptions
+
+<AutoTypeTable path="packages/ansi/src/screen.ts" name="ScreenOptions" />
+
+### TextOptions
+
+<AutoTypeTable path="packages/ansi/src/text.ts" name="TextOptions" />
+
+### Segment
+
+<AutoTypeTable path="packages/ansi/src/parser.ts" name="Segment" />
+
+### Style
+
+<AutoTypeTable path="packages/ansi/src/style.ts" name="Style" />
+
+## Security
+
+Treat terminal output as untrusted.
+
+- Text and attributes are escaped, and only `http`, `https` and `mailto` links survive.
+- Titles, clipboard commands, images and other sequences are ignored.
+- Malformed input never throws, and cursor movement cannot grow a line without limit.
+
+`toHtml` uses inline styles, which a strict `style-src` policy blocks.
+
+## How it is tested
+
+Besides its own tests, the screen was compared with [xterm.js](https://xtermjs.org) on 27,000 random outputs, and styles on 38,303 cells. Both matched completely. One difference is deliberate: the short color form `38:2:r:g:b` is read as a color, while xterm.js reads its first number as a color space.
+
+## Limits
+
+- Character widths follow a short table of wide ranges, so unusual emoji sequences may be off by a column.
+- A line keeps its cells until it scrolls away, at roughly 65 bytes per character, so cap the length of input you do not trust.
+- Scroll regions, custom tab stops and character sets are not supported.
+- Full-screen programs run on the alternate screen, which is discarded when they exit.
