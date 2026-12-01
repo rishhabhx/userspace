@@ -15,7 +15,7 @@ export function About() {
     <Panel id={ID}>
       <PanelHeader>
         <PanelTitle>
-          <a href={`#${ID}`}>whoami</a>
+          <a href={`#${ID}`}>~whoami</a>
           <PanelTitleCopy id={ID} />
         </PanelTitle>
       </PanelHeader>
