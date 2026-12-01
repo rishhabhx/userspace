@@ -66,8 +66,12 @@ To release:
 
 1. `pnpm changeset version` bumps the version and writes the changelog. Commit both.
 2. Merge into `master`.
-3. Start the Release workflow by hand. It publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token.
+3. Start the Release workflow by hand from `master`. Leave "Publish to npm" off to only check, and turn it on to publish. It uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token.
 
-The first version of a package is published by hand with `npm publish --access public`, since trusted publishing is configured on the page of an existing package.
+The first version of a package is published by hand with `npm publish --access public`, since trusted publishing is configured on the page of an existing package:
+
+- Workflow filename `release.yml`, no environment, and "Allow npm publish" turned on.
+- Add it right before a release. npm discards it unless it publishes something within two days.
+- Afterwards, set the package's publishing access to require two-factor authentication and disallow tokens.
 
 Packages are published under `@userspace-dev` (`BRAND.npmScope` in `src/config/site.ts`). The registry namespace stays `@userspace`; it is set in the `components.json` of each project and is independent of npm.

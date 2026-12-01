@@ -11,48 +11,74 @@ on:
         type: choice
         options:
           - ansi
+      publish:
+        description: Publish to npm (leave off to only check)
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: release-${{ inputs.package }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    environment: npm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGE: ${{ inputs.package }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           version: 12
 
+      # No cache: another workflow could have put something into it.
       - name: Install Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
-          cache: pnpm
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Test
         run: pnpm vitest run "packages/$PACKAGE"
-        env:
-          PACKAGE: ${{ inputs.package }}
 
       - name: Build
         run: pnpm --filter "./packages/$PACKAGE" build
-        env:
-          PACKAGE: ${{ inputs.package }}
+
+      - name: Check the package
+        working-directory: packages/${{ inputs.package }}
+        run: npm pack --dry-run
+
+      - name: Check that the version is new
+        if: inputs.publish
+        working-directory: packages/${{ inputs.package }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2F}/$version")
+
+          if [ "$status" != 404 ]; then
+            echo "::error::$name@$version is already on npm, or npm could not be asked (HTTP $status)."
+            exit 1
+          fi
 
       - name: Publish
-        run: npm publish --access public
+        if: inputs.publish
         working-directory: packages/${{ inputs.package }}
+        run: npm publish --access public
