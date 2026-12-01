@@ -1,7 +1,10 @@
-export type TechStack = {
+export type TechStackItem = {
   key: string
   title: string
   href: string
-  icon?: React.ReactElement
-  categories: string[]
+}
+
+export type TechStack = {
+  category: string
+  items: TechStackItem[]
 }

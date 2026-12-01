@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image"
+
 export type ExperiencePosition = {
   id: string
   title: string
@@ -24,8 +26,8 @@ export type ExperiencePosition = {
 export type Experience = {
   id: string
   companyName: string
-  /** URL to the company logo (absolute URL or path under /public). */
-  companyLogo?: string
+  /** Square logo, from `src/assets/images/companies`. */
+  companyLogo?: StaticImageData
   /** UI icon to represent the company; used if `companyLogo` is not provided. */
   companyIcon?: React.ReactElement
   /** URL to the company's website. */
