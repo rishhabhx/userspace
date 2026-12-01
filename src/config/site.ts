@@ -87,14 +87,7 @@ export const MOBILE_NAV: NavItem<Route>[] = [
   })),
 ]
 
-/**
- * Shows the contribution graph on the home page. Off by default: it sends the
- * GitHub handle to a third-party API at build time.
- */
-const SHOW_GITHUB_CONTRIBUTIONS = false
-
-export const GITHUB_USERNAME = SHOW_GITHUB_CONTRIBUTIONS
-  ? (SOCIAL_LINKS.find((link) => link.name === "github")?.handle ?? null)
-  : null
+export const GITHUB_USERNAME =
+  SOCIAL_LINKS.find((link) => link.name === "github")?.handle ?? null
 
 export const X_HANDLE = SOCIAL_LINKS.find((link) => link.name === "x")?.handle

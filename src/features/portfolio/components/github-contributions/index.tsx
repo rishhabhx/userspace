@@ -1,26 +1,28 @@
-import { Suspense } from "react"
-
 import { GITHUB_USERNAME } from "@/config/site"
 import { getGitHubContributions } from "@/features/portfolio/data/github-contributions"
 
 import { Panel } from "../panel"
-import { GitHubContributionFallback, GitHubContributionGraph } from "./graph"
+import { GitHubContributionGraph } from "./graph"
 
-export function GitHubContributions() {
+export async function GitHubContributions() {
   if (!GITHUB_USERNAME) {
     return null
   }
 
+  const contributions = await getGitHubContributions(GITHUB_USERNAME)
+
+  if (contributions.length === 0) {
+    return null
+  }
+
   return (
-    <Panel>
+    <Panel className="screen-line-top-none">
       <h2 className="sr-only">GitHub contributions</h2>
 
-      <Suspense fallback={<GitHubContributionFallback />}>
-        <GitHubContributionGraph
-          username={GITHUB_USERNAME}
-          contributions={getGitHubContributions(GITHUB_USERNAME)}
-        />
-      </Suspense>
+      <GitHubContributionGraph
+        username={GITHUB_USERNAME}
+        data={contributions}
+      />
     </Panel>
   )
 }
