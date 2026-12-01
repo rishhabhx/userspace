@@ -5,22 +5,27 @@ import { TECH_STACK } from "@/features/portfolio/data/tech-stack"
 import { USER } from "@/features/portfolio/data/user"
 
 const experience = EXPERIENCES.flatMap((company) =>
-  company.positions.map(
-    (position) => `- ${position.title}, ${company.companyName}`
-  )
+  company.positions.map(({ title, employmentPeriod, description }) => {
+    const period =
+      employmentPeriod &&
+      ` (${employmentPeriod.start} to ${employmentPeriod.end ?? "present"})`
+
+    return [
+      `### ${title}, ${company.companyName}${period ?? ""}`,
+      ...(description ? [description.trim()] : []),
+    ].join("\n\n")
+  })
 )
 
-const stack = Object.entries(
-  Object.groupBy(TECH_STACK, (item) => item.categories[0])
-).map(
-  ([category, items = []]) =>
+const stack = TECH_STACK.map(
+  ({ category, items }) =>
     `- ${category}: ${items.map((item) => item.title).join(", ")}`
 )
 
 const content = [
   `# ${USER.displayName}`,
   USER.about.trim(),
-  `## Experience\n\n${experience.join("\n")}`,
+  `## Experience\n\n${experience.join("\n\n")}`,
   `## Stack\n\n${stack.join("\n")}`,
   ...(SOCIAL_LINKS.length > 0
     ? [
