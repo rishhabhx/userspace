@@ -6,12 +6,12 @@ import { JSON_LD_ID } from "@/config/json-ld"
 import { SITE_OPEN_GRAPH } from "@/config/site"
 import { JsonLdScript } from "@/lib/json-ld"
 import { absoluteUrl, cn } from "@/lib/utils"
+import { About } from "@/features/portfolio/components/about"
 import { Achievements } from "@/features/portfolio/components/achievements"
 import { Education } from "@/features/portfolio/components/education"
 import { Experiences } from "@/features/portfolio/components/experiences"
 import { FrameWidthDimension } from "@/features/portfolio/components/frame-width-dimension"
 import { GitHubContributions } from "@/features/portfolio/components/github-contributions"
-import { Hello } from "@/features/portfolio/components/hello"
 import { OpenSource } from "@/features/portfolio/components/open-source"
 import { Overview } from "@/features/portfolio/components/overview"
 import { ProfileHeader } from "@/features/portfolio/components/profile-header"
@@ -47,9 +47,9 @@ const SECTIONS_IN_ORDER = [
     content: <SectionPanel section="writing" />,
   },
   {
-    id: "components",
+    id: "registry",
     visible: true,
-    content: <SectionPanel section="components" />,
+    content: <SectionPanel section="registry" />,
   },
   {
     id: "packages",
@@ -75,10 +75,10 @@ export default function HomePage() {
 
           <Overview />
           <SocialLinks />
-          <GitHubContributions />
           <Separator />
 
-          <Hello />
+          <About />
+          <GitHubContributions />
 
           {SECTIONS_IN_ORDER.filter((section) => section.visible).map(
             (section) => (

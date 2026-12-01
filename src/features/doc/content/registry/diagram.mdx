@@ -1,0 +1,103 @@
+---
+title: Diagram
+description: Mermaid diagrams rendered to SVG on the server, in the colors of your theme.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [content]
+---
+
+```mermaid title="From source to page"
+graph LR
+  Source[Mermaid source] --> Server
+  Server --> SVG
+  SVG --> Light[Light theme]
+  SVG --> Dark[Dark theme]
+```
+
+<DocDependencies name="diagram" />
+
+## Features
+
+- Renders on the server, so no JavaScript reaches the browser.
+- Uses your theme's variables: one SVG works in light and dark mode.
+- Never requests a web font.
+- Several diagrams on a page do not interfere with each other.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/diagram
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="diagram" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install beautiful-mermaid
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="src/registry/lib/render-diagram/render-diagram.ts"
+  title="lib/render-diagram.ts"
+/>
+
+<ComponentSource name="diagram" title="components/diagram.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { Diagram } from "@/components/diagram"
+```
+
+```tsx
+<Diagram
+  title="From source to page"
+  chart={`
+graph LR
+  Source --> Server
+  Server --> SVG
+`}
+/>
+```
+
+## API reference
+
+### Diagram
+
+<AutoTypeTable
+  path="src/registry/components/diagram/diagram.tsx"
+  name="DiagramProps"
+/>
+
+## Accessibility
+
+- The SVG is exposed as one image, named by `title`.
+- Without a `title` it is announced as "Diagram", so describe it in the text around it.
+- Wide diagrams scroll inside their frame and never widen the page.

@@ -2,10 +2,10 @@ import { AstroidIcon, CodeXmlIcon, HeartIcon, TerminalIcon } from "lucide-react"
 
 import { IconTile } from "@/components/ui/icon-tile"
 
-export function ComponentBenefits() {
+export function RegistryBenefits() {
   return (
-    <section aria-labelledby="component-benefits-title">
-      <h2 id="component-benefits-title" className="sr-only">
+    <section aria-labelledby="registry-benefits-title">
+      <h2 id="registry-benefits-title" className="sr-only">
         What you get
       </h2>
 
@@ -18,7 +18,7 @@ export function ComponentBenefits() {
         <Benefit
           icon={<TerminalIcon />}
           title="One-command install"
-          description="Add components with one shadcn command."
+          description="Add any item with one shadcn command."
         />
         <Benefit
           icon={<CodeXmlIcon />}

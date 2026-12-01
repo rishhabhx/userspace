@@ -67,7 +67,7 @@ export function getInstallPrompt(
       : []),
     ["Run the project's type check and fix only errors in the files above."],
     [
-      `Read ${absoluteUrl(docHref("components", item.name))}.md for usage and props, then tell me what was installed.`,
+      `Read ${absoluteUrl(docHref("registry", item.name))}.md for usage and props, then tell me what was installed.`,
     ],
   ]
 

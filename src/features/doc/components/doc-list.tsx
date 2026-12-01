@@ -1,9 +1,10 @@
 import Link from "next/link"
+import { publishedItems } from "@/registry"
 import { format } from "date-fns"
 
 import type { SectionId } from "@/config/sections"
 import { docHref } from "@/config/sections"
-import { getReadingTime } from "@/features/doc/lib/reading-time"
+import { getReadingTime } from "@/registry/lib/reading-time"
 import type { Doc } from "@/features/doc/types/document"
 
 import { StatusBadge } from "./status-badge"
@@ -35,9 +36,7 @@ export function DocList({
             {section === "writing" ? (
               <PostMeta doc={doc} />
             ) : (
-              doc.metadata.status && (
-                <StatusBadge status={doc.metadata.status} />
-              )
+              <DocBadge doc={doc} />
             )}
           </div>
 
@@ -48,6 +47,21 @@ export function DocList({
       ))}
     </ul>
   )
+}
+
+/** The kind of a registry item, or the release status of anything else. */
+function DocBadge({ doc }: { doc: Doc }) {
+  const item = publishedItems.find(({ name }) => name === doc.slug)
+
+  if (doc.section === "registry" && item) {
+    return (
+      <span className="shrink-0 font-mono text-xs text-muted-foreground">
+        {item.type.replace("registry:", "")}
+      </span>
+    )
+  }
+
+  return doc.metadata.status && <StatusBadge status={doc.metadata.status} />
 }
 
 function PostMeta({ doc }: { doc: Doc }) {

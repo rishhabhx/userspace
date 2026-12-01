@@ -33,13 +33,15 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 
 A home page section without data is hidden, so nothing has to be filled in for its own sake.
 
-## Adding a component
+## Adding a registry item
+
+The registry can publish every kind listed in `src/registry/kinds.ts`. These steps are for a component; another kind gets its own folder with a `_registry.ts`, and a line in `src/registry/index.ts`.
 
 1. Create `src/registry/components/<name>/<name>.tsx` and an `index.ts`.
 2. Register it in `src/registry/components/_registry.ts`.
 3. Add an example in `src/registry/examples/` and register it there.
 4. Run `pnpm registry:build`. Never edit its output: `registry.json`, `registry-stats.json`, `src/registry/__index__.tsx` and `public/r/`.
-5. Document it in `src/features/doc/content/components/<name>.mdx`, and remove it from the roadmap.
+5. Document it in `src/features/doc/content/registry/<name>.mdx`, and remove it from the roadmap.
 
 Write `{{namespace}}` and `{{site}}` in content instead of the registry namespace and the site URL.
 

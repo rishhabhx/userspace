@@ -1,4 +1,4 @@
-import { bitmapPath, parseBitmap } from "./pixel-font"
+import { bitmapPath, bitmapSvg, parseBitmap } from "@/registry/lib/pixel-font"
 
 /**
  * A tilde: the home directory in a shell, and the lines past the end of the
@@ -26,5 +26,5 @@ export function BrandMark(props: React.ComponentProps<"svg">) {
 }
 
 export function getMarkSVG() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 ${WIDTH} ${HEIGHT}"><path fill="currentColor" d="${PATH}"/></svg>`
+  return bitmapSvg(MARK_BITMAP)
 }

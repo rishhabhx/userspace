@@ -39,7 +39,7 @@ export async function GET(
       : EMPTY_STATES[section]
 
   const install =
-    section === "components" && docs.length > 0
+    section === "registry" && docs.length > 0
       ? `Install with the shadcn CLI: \`npx shadcn@latest add ${registryConfig.namespace}/<name>\`.\n\n`
       : ""
 

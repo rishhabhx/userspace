@@ -1,5 +1,5 @@
-import { BrandMarkIsometric } from "@/components/brand/mark-isometric"
-import { PixelText } from "@/components/brand/pixel-text"
+import { BrandIsometric } from "@/components/brand/brand-isometric"
+import { PixelText } from "@/registry/components/pixel-text"
 import { USER } from "@/features/portfolio/data/user"
 
 import { DiameterDimension } from "./diameter-dimension"
@@ -8,9 +8,9 @@ import { ProfileTaglines } from "./profile-taglines"
 export function ProfileHeader() {
   return (
     <div className="screen-line-top screen-line-bottom grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] overflow-y-clip border-x border-x-line after:z-1">
-      <figure className="relative col-span-2 flex justify-center px-2 py-6 sm:col-span-1 sm:col-start-2 sm:p-8">
-        <div className="w-full max-w-md">
-          <BrandMarkIsometric />
+      <figure className="relative col-span-2 flex justify-center px-2 py-4 sm:col-span-1 sm:col-start-2 sm:px-8 sm:py-5">
+        <div className="w-full max-w-xl">
+          <BrandIsometric />
         </div>
       </figure>
 

@@ -35,18 +35,18 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { toast } from "@/components/ui/toast"
+import { bitmapSvg, textBitmap } from "@/registry/lib/pixel-font"
 import type { DocPreview } from "@/features/doc/types/document"
 import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 
 import { BrandMark, getMarkSVG } from "./brand/mark"
-import { getPixelTextSVG } from "./brand/pixel-text"
-import { NewsIcon, ReactIcon, SearchIcon } from "./icons"
+import { NewsIcon, SearchIcon } from "./icons"
 import { Button } from "./ui/button"
 import { Kbd, KbdGroup } from "./ui/kbd"
 
 const SECTION_ICONS: Record<SectionId, React.ReactElement> = {
-  components: <ReactIcon />,
+  registry: <BoxIcon />,
   packages: <PackageIcon />,
   tools: <SquareTerminalIcon />,
   lab: <FlaskConicalIcon />,
@@ -74,7 +74,7 @@ const MENU_LINKS: CommandLink[] = [
 ]
 
 const HOME_LINKS: CommandLink[] = [
-  ["About", "hello"],
+  ["About", "about"],
   ["Experience", "experience"],
   ["Open source", "open-source"],
   ["Stack", "stack"],
@@ -204,7 +204,7 @@ export function CommandMenu({
                 onHighlight={() => setAction("Copy")}
                 onSelect={() =>
                   handleCopy(
-                    getPixelTextSVG(BRAND.name),
+                    bitmapSvg(textBitmap(BRAND.name), 0.5),
                     "Wordmark copied as SVG"
                   )
                 }

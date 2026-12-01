@@ -1,4 +1,4 @@
-import { FolderIcon } from "lucide-react"
+import { FolderIcon, MapPinIcon } from "lucide-react"
 
 import { USER } from "@/features/portfolio/data/user"
 
@@ -21,6 +21,16 @@ export function Overview() {
         <IntroItem>
           <IntroItemIcon>
             <FolderIcon />
+          </IntroItemIcon>
+          <IntroItemContent>
+            <span className="sr-only">Working directory: </span>
+            {USER.directory}
+          </IntroItemContent>
+        </IntroItem>
+
+        <IntroItem>
+          <IntroItemIcon>
+            <MapPinIcon />
           </IntroItemIcon>
           <IntroItemContent>
             <span className="sr-only">Location: </span>

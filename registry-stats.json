@@ -1,6 +1,8 @@
 {
-  "total": 1,
+  "total": 7,
   "countByType": {
-    "registry:component": 1
+    "registry:lib": 2,
+    "registry:component": 4,
+    "registry:item": 1
   }
 }

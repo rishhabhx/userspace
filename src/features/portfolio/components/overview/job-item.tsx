@@ -21,9 +21,9 @@ export function JobItem({
       </IntroItemIcon>
 
       <IntroItemContent>
-        {title} <span aria-label="at">@</span>
+        {title} <span aria-label="at">@</span>{" "}
         <IntroItemLink
-          className="ml-0.5 font-medium"
+          className="font-medium"
           href={`#experience-${experienceId}`}
           target="_self"
           rel=""

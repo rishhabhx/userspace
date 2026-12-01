@@ -1,0 +1,96 @@
+---
+title: Isometric text
+description: Text extruded into blocks that light up towards the cursor and can be pressed.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [graphics]
+---
+
+<ComponentPreview name="isometric-text-demo" />
+
+<DocDependencies name="isometric-text" />
+
+## Features
+
+- Built from the same alphabet as [Pixel text](/registry/pixel-text).
+- Edges light up towards the cursor, and a press pushes the blocks down.
+- Optional dashed guide lines through any letter.
+- Keeps its stroke weight for short and long words.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/isometric-text
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="isometric-text" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install motion
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="pixel-font" title="lib/pixel-font.ts" />
+
+<ComponentSource
+  src="src/registry/lib/isometric/isometric.ts"
+  title="lib/isometric.ts"
+/>
+
+<ComponentSource name="isometric-text" title="components/isometric-text.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { IsometricText } from "@/components/isometric-text"
+```
+
+```tsx
+<div className="overflow-clip">
+  <IsometricText text="press me" guides={[0, 6]} />
+</div>
+```
+
+Guide lines run far past the text. Clip them with `overflow-clip` on a parent.
+
+## API reference
+
+### IsometricText
+
+<AutoTypeTable
+  path="src/registry/components/isometric-text/isometric-text.tsx"
+  name="IsometricTextProps"
+/>
+
+## Accessibility
+
+- Decorative and hidden from assistive technology. Repeat the words in real text, such as a heading.
+- `onPress` is an extra for pointer users. Do not put anything essential behind it.
+- The blocks do not follow the cursor or spring when the user prefers reduced motion.

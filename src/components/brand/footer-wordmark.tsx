@@ -15,8 +15,7 @@ import {
   DimensionExtensionLine,
   DimensionLine,
 } from "@/components/dimension"
-
-import { bitmapPath, textBitmap } from "./pixel-font"
+import { bitmapPath, textBitmap } from "@/registry/lib/pixel-font"
 
 const SIZE = 24
 const bitmap = textBitmap(BRAND.name)

@@ -1,0 +1,82 @@
+---
+title: Pixel text
+description: Text set in a dot-matrix alphabet, as a single SVG path.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [graphics]
+---
+
+<ComponentPreview name="pixel-text-demo" />
+
+<DocDependencies name="pixel-text" />
+
+## Features
+
+- One SVG path per text, in the current text color.
+- Scales to any size without blurring.
+- Works in server components.
+- Letters, digits, dashes, periods and spaces.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/pixel-text
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="pixel-text" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="pixel-font" title="lib/pixel-font.ts" />
+
+<ComponentSource name="pixel-text" title="components/pixel-text.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { PixelText } from "@/components/pixel-text"
+```
+
+```tsx
+<PixelText className="h-8" text="hello" aria-label="hello" />
+```
+
+## API reference
+
+### PixelText
+
+Also accepts every prop of `svg`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/pixel-text/pixel-text.tsx"
+  name="PixelTextOptions"
+/>
+
+## Accessibility
+
+- With an `aria-label` the text is exposed as an image with that name.
+- Without one it is hidden from assistive technology, so use it only when the same words appear nearby.

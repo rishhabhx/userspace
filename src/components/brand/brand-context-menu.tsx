@@ -12,9 +12,9 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
 import { toast } from "@/components/ui/toast"
+import { bitmapSvg, textBitmap } from "@/registry/lib/pixel-font"
 
 import { BrandMark, getMarkSVG } from "./mark"
-import { getPixelTextSVG } from "./pixel-text"
 
 export function BrandContextMenu({ children }: { children: React.ReactNode }) {
   return (
@@ -41,7 +41,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
 
         <ContextMenuItem
           onClick={() => {
-            copyText(getPixelTextSVG(BRAND.name))
+            copyText(bitmapSvg(textBitmap(BRAND.name), 0.5))
             toast.add({ type: "success", title: "Wordmark as SVG copied" })
           }}
         >

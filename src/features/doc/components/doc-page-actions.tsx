@@ -3,6 +3,7 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
+import { getRegistryItemUrl } from "@/utils/registry"
 import { useTiks } from "@rexa-developer/tiks/react"
 import { IconCheck, IconCopy, IconX } from "@tabler/icons-react"
 import { ChevronDownIcon } from "lucide-react"
@@ -171,9 +172,7 @@ export function ViewOptions({
     if (isComponent) {
       _items.splice(2, 0, {
         title: "Open in v0",
-        href: `https://v0.app/?${new URLSearchParams({
-          q,
-        })}`,
+        href: `https://v0.dev/chat/api/open?url=${encodeURIComponent(getRegistryItemUrl(slug))}`,
         icon: V0Icon,
       })
     }

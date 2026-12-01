@@ -7,10 +7,14 @@ import { USER } from "@/features/portfolio/data/user"
 
 /**
  * Provisional identity for the open-source libraries and developer tools. The
- * wordmark is drawn from `name`, so renaming it here is enough.
+ * wordmark is drawn from it, so renaming it here is enough.
  */
+const BRAND_WORDS = ["user", "space"]
+
 export const BRAND = {
-  name: "userspace",
+  name: BRAND_WORDS.join(""),
+  /** Guide lines mark the first letter of each word in the header. */
+  words: BRAND_WORDS,
   /** Scope of the npm packages; `@userspace` is taken on npm. */
   npmScope: "@userspace-dev",
   description: "Open-source components, packages and developer tools.",
@@ -19,7 +23,7 @@ export const BRAND = {
 export const SITE_INFO = {
   name: USER.displayName,
   url: process.env.NEXT_PUBLIC_APP_URL || "https://crimzon.dev",
-  description: `${USER.jobTitle}. ${USER.bio}`,
+  description: `${USER.jobTitle}. ${USER.bio}.`,
   keywords: USER.keywords,
 }
 
@@ -83,14 +87,7 @@ export const MOBILE_NAV: NavItem<Route>[] = [
   })),
 ]
 
-/**
- * Shows the contribution graph on the home page. Off by default: it sends the
- * GitHub handle to a third-party API at build time.
- */
-const SHOW_GITHUB_CONTRIBUTIONS = false
-
-export const GITHUB_USERNAME = SHOW_GITHUB_CONTRIBUTIONS
-  ? (SOCIAL_LINKS.find((link) => link.name === "github")?.handle ?? null)
-  : null
+export const GITHUB_USERNAME =
+  SOCIAL_LINKS.find((link) => link.name === "github")?.handle ?? null
 
 export const X_HANDLE = SOCIAL_LINKS.find((link) => link.name === "x")?.handle

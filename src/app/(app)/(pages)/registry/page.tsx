@@ -1,28 +1,33 @@
 import type { Metadata } from "next"
+import { publishedItems } from "@/registry"
 
 import { RegistryCommandAnimated } from "@/components/registry-command-animated"
-import { components } from "@/registry/components/_registry"
+import { RegistryKinds } from "@/features/doc/components/registry-kinds"
 import {
   getSectionMetadata,
   SectionIndex,
 } from "@/features/doc/components/section-index"
 
-import { ComponentBenefits } from "./component-benefits"
+import { RegistryBenefits } from "./registry-benefits"
 
-export const metadata: Metadata = getSectionMetadata("components")
+export const metadata: Metadata = getSectionMetadata("registry")
 
 export default function Page() {
   return (
-    <SectionIndex section="components">
-      <ComponentBenefits />
+    <SectionIndex section="registry">
+      <RegistryBenefits />
 
       <div className="h-4" />
 
-      {components.length > 0 && (
+      {publishedItems.length > 0 && (
         <div className="screen-line-top screen-line-bottom">
           <RegistryCommandAnimated />
         </div>
       )}
+
+      <div className="h-4" />
+
+      <RegistryKinds />
 
       <div className="h-4" />
       <div className="screen-line-bottom h-px" />

@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { publishedItems } from "@/registry"
 import { motion } from "motion/react"
 
 import { registryConfig } from "@/config/registry"
@@ -15,7 +16,6 @@ import {
 } from "@/components/ui/tabs"
 import { IconSwap, IconSwapItem } from "@/components/primitives/icon-swap"
 import { TextSwap } from "@/components/primitives/text-swap"
-import { components } from "@/registry/components/_registry"
 
 import { CopyButton } from "./copy-button"
 import { getIconForPackageManager } from "./icons"
@@ -27,8 +27,8 @@ const pmCommands = {
   bun: "bunx --bun",
 }
 
-const registryItemNames = components
-  .map((component) => component.name)
+const registryItemNames = publishedItems
+  .map((item) => item.name)
   .sort((a, b) =>
     a.localeCompare(b, "en", {
       sensitivity: "base",

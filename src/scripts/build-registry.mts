@@ -39,15 +39,17 @@ export const Index: Record<string, any> = {`
       continue
     }
 
+    // Previews exist for modules that render; config files are not modules.
     const componentFilePath = item.files[0].path
+    const isPreviewable = componentFilePath.endsWith(".tsx")
     const componentPath = componentFilePath.startsWith("src/")
       ? componentFilePath.replace("src/", "@/")
       : `@/registry/${componentFilePath}`
 
     index += `
   "${item.name}": {
-    name: "${item.name}",
-    description: "${item.description ?? ""}",
+    name: ${JSON.stringify(item.name)},
+    description: ${JSON.stringify(item.description ?? "")},
     type: "${item.type}",
     files: [${item.files.map((file) => {
       const filePath = file.path.startsWith("src/")
@@ -59,11 +61,15 @@ export const Index: Record<string, any> = {`
       target: "${file.target ?? ""}",
     }`
     })}],
-    component: React.lazy(async () => {
+    component: ${
+      isPreviewable
+        ? `React.lazy(async () => {
       const mod = await import("${componentPath}")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "${item.name}"
       return { default: mod.default || mod[exportName] }
-    }),
+    })`
+        : "null"
+    },
     categories: ${JSON.stringify(item.categories)},
     meta: ${JSON.stringify(item.meta)},
   },`
