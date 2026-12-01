@@ -1,6 +1,6 @@
 /**
- * A 5x7 dot-matrix alphabet, enough to set the brand name from config. Each
- * glyph is seven rows; `#` is a lit cell.
+ * A 5x7 dot-matrix alphabet: letters, digits, dash and period. Each glyph is
+ * seven rows; `#` is a lit cell.
  */
 const GLYPHS: Record<string, string> = {
   a: "...../...../.###./....#/.####/#...#/.####",
@@ -96,4 +96,14 @@ export function bitmapPath({ cells }: Bitmap, size: number, inset = 0) {
         `M${x * size + inset} ${y * size + inset}h${side}v${side}h-${side}z`
     )
     .join("")
+}
+
+const SVG_CELL = 10
+
+/** A standalone SVG document, for downloads and the clipboard. */
+export function bitmapSvg(bitmap: Bitmap, inset = 0) {
+  const width = bitmap.width * SVG_CELL
+  const height = bitmap.height * SVG_CELL
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${bitmapPath(bitmap, SVG_CELL, inset)}"/></svg>`
 }

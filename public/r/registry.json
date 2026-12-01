@@ -4,6 +4,40 @@
   "homepage": "https://crimzon.dev/components",
   "items": [
     {
+      "name": "pixel-font",
+      "title": "Pixel font",
+      "description": "A 5x7 dot-matrix alphabet that turns text into cells and SVG paths.",
+      "files": [
+        {
+          "path": "src/registry/lib/pixel-font/pixel-font.ts",
+          "type": "registry:lib",
+          "target": "@lib/pixel-font.ts"
+        }
+      ],
+      "categories": [
+        "graphics"
+      ],
+      "type": "registry:lib",
+      "author": "Rishabh Prashar"
+    },
+    {
+      "name": "reading-time",
+      "title": "Reading time",
+      "description": "Minutes to read a Markdown or MDX document, without counting code.",
+      "files": [
+        {
+          "path": "src/registry/lib/reading-time/reading-time.ts",
+          "type": "registry:lib",
+          "target": "@lib/reading-time.ts"
+        }
+      ],
+      "categories": [
+        "content"
+      ],
+      "type": "registry:lib",
+      "author": "Rishabh Prashar"
+    },
+    {
       "name": "terminal",
       "title": "Terminal",
       "description": "A recorded terminal session, with copyable commands and an optional replay.",
@@ -17,6 +51,96 @@
         "developer-tools"
       ],
       "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
+      "name": "diagram",
+      "title": "Diagram",
+      "description": "Mermaid diagrams rendered to SVG on the server, in the colors of your theme.",
+      "dependencies": [
+        "beautiful-mermaid"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/diagram/diagram.tsx",
+          "type": "registry:component",
+          "target": "@components/diagram.tsx"
+        },
+        {
+          "path": "src/registry/lib/render-diagram/render-diagram.ts",
+          "type": "registry:lib",
+          "target": "@lib/render-diagram.ts"
+        }
+      ],
+      "categories": [
+        "content"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
+      "name": "pixel-text",
+      "title": "Pixel text",
+      "description": "Text set in a dot-matrix alphabet, as a single SVG path.",
+      "registryDependencies": [
+        "https://crimzon.dev/r/pixel-font.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/pixel-text/pixel-text.tsx",
+          "type": "registry:component",
+          "target": "@components/pixel-text.tsx"
+        }
+      ],
+      "categories": [
+        "graphics"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
+      "name": "isometric-text",
+      "title": "Isometric text",
+      "description": "Text extruded into blocks that light up towards the cursor and can be pressed.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://crimzon.dev/r/pixel-font.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/isometric-text/isometric-text.tsx",
+          "type": "registry:component",
+          "target": "@components/isometric-text.tsx"
+        },
+        {
+          "path": "src/registry/lib/isometric/isometric.ts",
+          "type": "registry:lib",
+          "target": "@lib/isometric.ts"
+        }
+      ],
+      "categories": [
+        "graphics"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
+      "name": "gitattributes",
+      "title": "Git attributes",
+      "description": "Keeps line endings consistent across Windows, macOS and Linux.",
+      "files": [
+        {
+          "path": "src/registry/items/gitattributes/gitattributes.txt",
+          "type": "registry:file",
+          "target": "~/.gitattributes"
+        }
+      ],
+      "categories": [
+        "config"
+      ],
+      "type": "registry:item",
       "author": "Rishabh Prashar"
     }
   ]

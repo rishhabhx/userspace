@@ -12,39 +12,47 @@ import {
   useTransform,
 } from "motion/react"
 
-import { metalClickSound } from "@/lib/soundcn/metal-click"
-import { useSound } from "@/hooks/soundcn/use-sound"
-
-import type { CellPaths } from "./isometric"
-import { createIsometric } from "./isometric"
-import type { Bitmap } from "./pixel-font"
+import { cn } from "@/lib/utils"
+import type { CellPaths } from "@/registry/lib/isometric"
+import { createIsometric } from "@/registry/lib/isometric"
+import { glyphColumn, textBitmap } from "@/registry/lib/pixel-font"
 
 const SPRING = { stiffness: 300, damping: 30, mass: 0.1 }
 
+export type IsometricTextProps = {
+  /** Letters, digits, dashes, periods and spaces. */
+  text: string
+  /** Indexes of letters to run dashed guide lines through. */
+  guides?: number[]
+  /** Called after the blocks are pressed, for example to play a sound. */
+  onPress?: () => void
+  className?: string
+}
+
 /**
- * A bitmap extruded into blocks. The edges light up towards the cursor, and a
- * press pushes the blocks down.
+ * Text extruded into blocks. The edges light up towards the cursor, and a press
+ * pushes the blocks down. Decorative: name the thing elsewhere on the page.
  */
-export function IsometricBitmap({
-  bitmap,
-  guideColumns,
-}: {
-  bitmap: Bitmap
-  guideColumns?: number[]
-}) {
+export function IsometricText({
+  text,
+  guides,
+  onPress,
+  className,
+}: IsometricTextProps) {
   const id = useId()
   const hatchId = `isometric-hatch-${id}`
   const glowId = `isometric-glow-${id}`
 
   const ref = useRef<SVGSVGElement>(null)
 
-  const [play] = useSound(metalClickSound)
-
   const shouldReduceMotion = useReducedMotion()
   const isInView = useInView(ref, { margin: "80px" })
 
-  const { viewWidth, viewHeight, depth, guides, topFill, topOutline, cells } =
-    useMemo(() => createIsometric(bitmap, guideColumns), [bitmap, guideColumns])
+  const shape = useMemo(
+    () => createIsometric(textBitmap(text), guides?.map(glyphColumn)),
+    [text, guides]
+  )
+  const { viewWidth, viewHeight, depth, topFill, topOutline, cells } = shape
 
   const z = useMotionValue(depth)
   const fill = useTransform(z, topFill)
@@ -86,7 +94,10 @@ export function IsometricBitmap({
   return (
     <motion.svg
       ref={ref}
-      className="h-auto w-full touch-manipulation overflow-visible [--hatch:color-mix(in_oklab,var(--foreground)_48%,var(--background))] [--stroke:color-mix(in_oklab,var(--foreground)_32%,var(--background))]"
+      className={cn(
+        "h-auto w-full touch-manipulation overflow-visible [--hatch:color-mix(in_oklab,var(--foreground)_48%,var(--background))] [--stroke:color-mix(in_oklab,var(--foreground)_32%,var(--background))]",
+        className
+      )}
       viewBox={`0 0 ${viewWidth} ${viewHeight}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -94,7 +105,7 @@ export function IsometricBitmap({
       onTapStart={() => setDepth(depth * 0.4)}
       onTap={() => {
         setDepth(depth)
-        play()
+        onPress?.()
       }}
       onTapCancel={() => setDepth(depth)}
     >
@@ -119,21 +130,17 @@ export function IsometricBitmap({
           r="200"
           gradientUnits="userSpaceOnUse"
         >
-          <stop
-            className="dark:[stop-color:#fff]"
-            stopColor="var(--color-zinc-700)"
-          />
-          <stop
-            className="dark:[stop-color:var(--color-zinc-600)]"
-            offset="1"
-            stopColor="var(--color-zinc-400)"
-            stopOpacity="0"
-          />
+          <stop stopColor="var(--foreground)" />
+          <stop offset="1" stopColor="var(--foreground)" stopOpacity="0" />
         </motion.radialGradient>
       </defs>
 
-      {guides && (
-        <path className="stroke-line" d={guides} strokeDasharray="4 2" />
+      {shape.guides && (
+        <path
+          className="stroke-border"
+          d={shape.guides}
+          strokeDasharray="4 2"
+        />
       )}
 
       <g strokeLinejoin="round" strokeLinecap="round">

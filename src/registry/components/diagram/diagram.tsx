@@ -1,24 +1,24 @@
 import { useId } from "react"
 
-import { renderDiagram } from "@/lib/render-diagram"
 import { cn } from "@/lib/utils"
+import { renderDiagram } from "@/registry/lib/render-diagram"
 
-/** A Mermaid diagram, rendered to SVG on the server. */
-export function Diagram({
-  chart,
-  title,
-  className,
-}: {
+export type DiagramProps = {
+  /** Mermaid source. */
   chart: string
+  /** Shown as a caption, and names the diagram for assistive technology. */
   title?: string
   className?: string
-}) {
+}
+
+/** A Mermaid diagram, rendered to SVG on the server. */
+export function Diagram({ chart, title, className }: DiagramProps) {
   const id = useId().replace(/\W/g, "")
 
   return (
     <figure
       className={cn(
-        "not-prose my-[1.25em] overflow-x-auto rounded-xl border border-line bg-background p-4",
+        "not-prose my-5 overflow-x-auto rounded-xl border bg-background p-4",
         className
       )}
     >

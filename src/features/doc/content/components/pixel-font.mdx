@@ -1,0 +1,77 @@
+---
+title: Pixel font
+description: A 5x7 dot-matrix alphabet that turns text into cells and SVG paths.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+tags: [graphics]
+---
+
+The alphabet behind [Pixel text](/components/pixel-text) and [Isometric text](/components/isometric-text). It has no dependencies and works without React.
+
+<DocDependencies name="pixel-font" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/pixel-font
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="pixel-font" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="pixel-font" title="lib/pixel-font.ts" />
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```ts
+import { bitmapPath, parseBitmap, textBitmap } from "@/lib/pixel-font"
+```
+
+Set text, then draw it:
+
+```ts
+const bitmap = textBitmap("hello")
+
+// 29 columns and 7 rows, with the position of every lit cell
+bitmap.width
+bitmap.height
+bitmap.cells
+
+// One closed square per cell, 10 units wide with a gap of 1
+bitmapPath(bitmap, 10, 1)
+```
+
+Draw your own shape with `#` and `.`:
+
+```ts
+const tilde = parseBitmap(".##...#/#..#..#/#...##.")
+```
+
+`bitmapSvg` returns a complete SVG document, for example for the clipboard. `glyphColumn` returns the column where a letter starts.
+
+## Supported characters
+
+Letters, digits, dashes, periods and spaces. Letters are set in lowercase, and anything else becomes a dash.

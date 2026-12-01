@@ -7,6 +7,32 @@
 import * as React from "react"
 
 export const Index: Record<string, any> = {
+  "pixel-font": {
+    name: "pixel-font",
+    description: "A 5x7 dot-matrix alphabet that turns text into cells and SVG paths.",
+    type: "registry:lib",
+    files: [{
+      path: "src/registry/lib/pixel-font/pixel-font.ts",
+      type: "registry:lib",
+      target: "@lib/pixel-font.ts",
+    }],
+    component: null,
+    categories: ["graphics"],
+    meta: undefined,
+  },
+  "reading-time": {
+    name: "reading-time",
+    description: "Minutes to read a Markdown or MDX document, without counting code.",
+    type: "registry:lib",
+    files: [{
+      path: "src/registry/lib/reading-time/reading-time.ts",
+      type: "registry:lib",
+      target: "@lib/reading-time.ts",
+    }],
+    component: null,
+    categories: ["content"],
+    meta: undefined,
+  },
   "terminal": {
     name: "terminal",
     description: "A recorded terminal session, with copyable commands and an optional replay.",
@@ -22,6 +48,78 @@ export const Index: Record<string, any> = {
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["developer-tools"],
+    meta: undefined,
+  },
+  "diagram": {
+    name: "diagram",
+    description: "Mermaid diagrams rendered to SVG on the server, in the colors of your theme.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/diagram/diagram.tsx",
+      type: "registry:component",
+      target: "@components/diagram.tsx",
+    },{
+      path: "src/registry/lib/render-diagram/render-diagram.ts",
+      type: "registry:lib",
+      target: "@lib/render-diagram.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/diagram/diagram.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "diagram"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["content"],
+    meta: undefined,
+  },
+  "pixel-text": {
+    name: "pixel-text",
+    description: "Text set in a dot-matrix alphabet, as a single SVG path.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/pixel-text/pixel-text.tsx",
+      type: "registry:component",
+      target: "@components/pixel-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/pixel-text/pixel-text.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "pixel-text"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["graphics"],
+    meta: undefined,
+  },
+  "isometric-text": {
+    name: "isometric-text",
+    description: "Text extruded into blocks that light up towards the cursor and can be pressed.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/isometric-text/isometric-text.tsx",
+      type: "registry:component",
+      target: "@components/isometric-text.tsx",
+    },{
+      path: "src/registry/lib/isometric/isometric.ts",
+      type: "registry:lib",
+      target: "@lib/isometric.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/isometric-text/isometric-text.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "isometric-text"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["graphics"],
+    meta: undefined,
+  },
+  "gitattributes": {
+    name: "gitattributes",
+    description: "Keeps line endings consistent across Windows, macOS and Linux.",
+    type: "registry:item",
+    files: [{
+      path: "src/registry/items/gitattributes/gitattributes.txt",
+      type: "registry:file",
+      target: "~/.gitattributes",
+    }],
+    component: null,
+    categories: ["config"],
     meta: undefined,
   },
   "terminal-demo": {
@@ -53,6 +151,40 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/terminal-replay-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "terminal-replay-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "pixel-text-demo": {
+    name: "pixel-text-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/pixel-text-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/pixel-text-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "pixel-text-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "isometric-text-demo": {
+    name: "isometric-text-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/isometric-text-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/isometric-text-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "isometric-text-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,

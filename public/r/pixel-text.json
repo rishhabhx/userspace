@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pixel-text",
+  "title": "Pixel text",
+  "author": "Rishabh Prashar",
+  "description": "Text set in a dot-matrix alphabet, as a single SVG path.",
+  "registryDependencies": [
+    "https://crimzon.dev/r/pixel-font.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/components/pixel-text/pixel-text.tsx",
+      "content": "import { bitmapPath, textBitmap } from \"@/registry/lib/pixel-font\"\n\nconst CELL = 10\n\nexport type PixelTextOptions = {\n  /** Letters, digits, dashes, periods and spaces. */\n  text: string\n  /** Space around every cell, from 0 (solid) to 4. */\n  gap?: number\n}\n\nexport type PixelTextProps = PixelTextOptions &\n  Omit<React.ComponentProps<\"svg\">, \"children\">\n\n/** Sets text in a dot-matrix alphabet. Decorative without an `aria-label`. */\nexport function PixelText({ text, gap = 0.5, ...props }: PixelTextProps) {\n  const bitmap = textBitmap(text)\n  const label = props[\"aria-label\"]\n\n  return (\n    <svg\n      xmlns=\"http://www.w3.org/2000/svg\"\n      fill=\"none\"\n      viewBox={`0 0 ${bitmap.width * CELL} ${bitmap.height * CELL}`}\n      role={label ? \"img\" : undefined}\n      aria-hidden={label ? undefined : true}\n      {...props}\n    >\n      <path fill=\"currentColor\" d={bitmapPath(bitmap, CELL, gap)} />\n    </svg>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/pixel-text.tsx"
+    }
+  ],
+  "categories": [
+    "graphics"
+  ],
+  "type": "registry:component"
+}

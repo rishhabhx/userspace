@@ -19,9 +19,9 @@ export const SECTIONS = {
   components: {
     title: "Components",
     itemLabel: "component",
-    heading: "Components for developer tools.",
+    heading: "A registry for developer tools.",
     description:
-      "Editable React components for developer tools, AI applications and infrastructure dashboards, distributed through a shadcn registry.",
+      "React components, utilities and config you copy into your project and own, through a shadcn registry.",
     shortcut: "c",
   },
   packages: {
@@ -58,7 +58,7 @@ export const SECTIONS = {
     title: "Docs",
     itemLabel: "page",
     heading: "Documentation.",
-    description: "How to use the registry, and how this site is put together.",
+    description: "What the registry can do, and how this site is put together.",
     shortcut: "d",
   },
 } as const satisfies Record<string, Section>

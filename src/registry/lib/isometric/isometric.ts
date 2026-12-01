@@ -1,4 +1,4 @@
-import type { Bitmap, Cell } from "./pixel-font"
+import type { Bitmap, Cell } from "@/registry/lib/pixel-font"
 
 const degrees = (value: number) => (value * Math.PI) / 180
 

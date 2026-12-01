@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gitattributes",
+  "title": "Git attributes",
+  "author": "Rishabh Prashar",
+  "description": "Keeps line endings consistent across Windows, macOS and Linux.",
+  "files": [
+    {
+      "path": "src/registry/items/gitattributes/gitattributes.txt",
+      "content": "# Check text files out with LF everywhere, whatever core.autocrlf says.\n* text=auto eol=lf\n\n# These scripts only run with CRLF.\n*.bat text eol=crlf\n*.cmd text eol=crlf\n\n# Never touch binary files.\n*.png binary\n*.jpg binary\n*.webp binary\n*.ico binary\n*.woff2 binary\n*.ttf binary\n*.pdf binary\n*.zip binary\n",
+      "type": "registry:file",
+      "target": "~/.gitattributes"
+    }
+  ],
+  "categories": [
+    "config"
+  ],
+  "type": "registry:item"
+}

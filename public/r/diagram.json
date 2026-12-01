@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diagram",
+  "title": "Diagram",
+  "author": "Rishabh Prashar",
+  "description": "Mermaid diagrams rendered to SVG on the server, in the colors of your theme.",
+  "dependencies": [
+    "beautiful-mermaid"
+  ],
+  "files": [
+    {
+      "path": "src/registry/components/diagram/diagram.tsx",
+      "content": "import { useId } from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { renderDiagram } from \"@/registry/lib/render-diagram\"\n\nexport type DiagramProps = {\n  /** Mermaid source. */\n  chart: string\n  /** Shown as a caption, and names the diagram for assistive technology. */\n  title?: string\n  className?: string\n}\n\n/** A Mermaid diagram, rendered to SVG on the server. */\nexport function Diagram({ chart, title, className }: DiagramProps) {\n  const id = useId().replace(/\\W/g, \"\")\n\n  return (\n    <figure\n      className={cn(\n        \"not-prose my-5 overflow-x-auto rounded-xl border bg-background p-4\",\n        className\n      )}\n    >\n      <div\n        data-diagram=\"\"\n        className=\"flex justify-center [&_svg]:h-auto [&_svg]:max-w-full\"\n        role=\"img\"\n        aria-label={title ?? \"Diagram\"}\n        dangerouslySetInnerHTML={{ __html: renderDiagram(chart, id) }}\n      />\n      {title && (\n        <figcaption className=\"mt-3 text-center text-sm text-muted-foreground\">\n          {title}\n        </figcaption>\n      )}\n    </figure>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/diagram.tsx"
+    },
+    {
+      "path": "src/registry/lib/render-diagram/render-diagram.ts",
+      "content": "import { renderMermaidSVG } from \"beautiful-mermaid\"\n\n/**\n * Renders Mermaid source to an SVG string. Colors are theme variables, so the\n * same markup works in light and dark mode.\n *\n * The renderer assumes its SVG is alone on the page. `id` keeps the arrowhead\n * markers of several diagrams apart, and its styles are scoped to the wrapper\n * (`data-diagram`) instead of leaking into every SVG.\n */\nexport function renderDiagram(chart: string, id: string) {\n  return (\n    renderMermaidSVG(chart, {\n      bg: \"var(--background)\",\n      fg: \"var(--foreground)\",\n      muted: \"var(--muted-foreground)\",\n      line: \"var(--muted-foreground)\",\n      accent: \"var(--foreground)\",\n      transparent: true,\n    })\n      // Never fetch a web font; the site's own is already loaded.\n      .replace(/\\s*@import url\\('[^']*'\\);/g, \"\")\n      .replace(/(^|\\n)\\s*text \\{[^}]*\\}/, (match) =>\n        match.replace(\n          /text \\{[^}]*\\}/,\n          \"[data-diagram] text { font-family: var(--font-mono), monospace; }\"\n        )\n      )\n      .replace(/(^|\\n)(\\s*)svg \\{/, \"$1$2[data-diagram] svg {\")\n      .replace(/\\barrowhead\\b/g, `arrowhead-${id}`)\n  )\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/render-diagram.ts"
+    }
+  ],
+  "categories": [
+    "content"
+  ],
+  "type": "registry:component"
+}

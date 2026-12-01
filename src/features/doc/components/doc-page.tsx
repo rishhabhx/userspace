@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { publishedItems } from "@/registry"
 import { getTableOfContents } from "fumadocs-core/content/toc"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 import type { Thing, WithContext } from "schema-dts"
@@ -129,6 +130,11 @@ export async function DocPage({
 
   const { title, itemLabel } = SECTIONS[section]
   const isPost = section === "writing"
+  const isComponent =
+    section === "components" &&
+    publishedItems.some(
+      (item) => item.name === slug && item.type === "registry:component"
+    )
 
   const content = getDocContent(doc)
   const toc = getTableOfContents(content)
@@ -174,7 +180,7 @@ export async function DocPage({
             <LLMCopyButtonWithViewOptions
               section={section}
               slug={slug}
-              isComponent={section === "components"}
+              isComponent={isComponent}
             />
 
             <DocShareMenu

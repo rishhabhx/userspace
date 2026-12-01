@@ -1,5 +1,8 @@
+import { publishedItems } from "@/registry"
+
 import { registryConfig } from "@/config/registry"
 import { LICENSE, SITE_INFO } from "@/config/site"
+import { kindsTable } from "@/registry/kinds"
 import type { Doc } from "@/features/doc/types/document"
 
 const LICENSE_SECTION = `## License and usage
@@ -12,6 +15,7 @@ const LICENSE_SECTION = `## License and usage
 const PLACEHOLDERS: Record<string, string> = {
   "{{namespace}}": registryConfig.namespace,
   "{{site}}": SITE_INFO.url,
+  "{{kinds}}": kindsTable(publishedItems),
 }
 
 /**

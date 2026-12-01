@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
+import { parseBitmap, textBitmap } from "@/registry/lib/pixel-font"
+
 import { createIsometric } from "./isometric"
-import { parseBitmap, textBitmap } from "./pixel-font"
 
 const segments = (path: string) => path.split("M").length - 1
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
+import { publishedItems } from "@/registry"
 
 import { RegistryCommandAnimated } from "@/components/registry-command-animated"
-import { components } from "@/registry/components/_registry"
+import { RegistryKinds } from "@/features/doc/components/registry-kinds"
 import {
   getSectionMetadata,
   SectionIndex,
@@ -18,11 +19,15 @@ export default function Page() {
 
       <div className="h-4" />
 
-      {components.length > 0 && (
+      {publishedItems.length > 0 && (
         <div className="screen-line-top screen-line-bottom">
           <RegistryCommandAnimated />
         </div>
       )}
+
+      <div className="h-4" />
+
+      <RegistryKinds />
 
       <div className="h-4" />
       <div className="screen-line-bottom h-px" />

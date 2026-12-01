@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { BRAND } from "@/config/site"
 
-import { bitmapPath, parseBitmap, textBitmap } from "./pixel-font"
+import { bitmapPath, bitmapSvg, parseBitmap, textBitmap } from "./pixel-font"
 
 describe("parseBitmap", () => {
   it("collects lit cells with their position", () => {
@@ -43,5 +43,11 @@ describe("bitmapPath", () => {
     expect(bitmapPath(parseBitmap("#.#"), 10, 1)).toBe(
       "M1 1h8v8h-8zM21 1h8v8h-8z"
     )
+  })
+})
+
+describe("bitmapSvg", () => {
+  it("sizes the view box to the bitmap", () => {
+    expect(bitmapSvg(parseBitmap("##"))).toContain('viewBox="0 0 20 10"')
   })
 })

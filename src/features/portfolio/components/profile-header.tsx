@@ -1,25 +1,16 @@
-import { BRAND } from "@/config/site"
-import { IsometricBitmap } from "@/components/brand/isometric-bitmap"
-import { glyphColumn, textBitmap } from "@/components/brand/pixel-font"
-import { PixelText } from "@/components/brand/pixel-text"
+import { BrandIsometric } from "@/components/brand/brand-isometric"
+import { PixelText } from "@/registry/components/pixel-text"
 import { USER } from "@/features/portfolio/data/user"
 
 import { DiameterDimension } from "./diameter-dimension"
 import { ProfileTaglines } from "./profile-taglines"
-
-const WORD_COLUMNS = BRAND.words.map((_, index) =>
-  glyphColumn(BRAND.words.slice(0, index).join("").length)
-)
 
 export function ProfileHeader() {
   return (
     <div className="screen-line-top screen-line-bottom grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] overflow-y-clip border-x border-x-line after:z-1">
       <figure className="relative col-span-2 flex justify-center px-2 py-4 sm:col-span-1 sm:col-start-2 sm:px-8 sm:py-5">
         <div className="w-full max-w-xl">
-          <IsometricBitmap
-            bitmap={textBitmap(BRAND.name)}
-            guideColumns={WORD_COLUMNS}
-          />
+          <BrandIsometric />
         </div>
       </figure>
 

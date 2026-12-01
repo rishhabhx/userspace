@@ -1,0 +1,78 @@
+---
+title: The registry
+description: Everything a shadcn registry can distribute, what this one publishes, and every way to install from it.
+createdAt: 2026-12-01
+updatedAt: 2026-12-01
+pinned: true
+tags: [registry]
+---
+
+A registry is a set of JSON files. Each one describes an item: its source files, the packages and other items it needs, and any CSS that goes with it. The shadcn CLI reads the JSON and copies the files into your project, where they are yours to edit.
+
+## What it can distribute
+
+The format has twelve kinds of items. This registry is set up to publish all of them, and "none yet" means exactly that.
+
+{{kinds}}
+
+An item can also bring along:
+
+- **npm packages**, for production or development.
+- **Other items**, from this registry, from shadcn/ui or from anyone else's.
+- **CSS**, such as variables for light and dark mode, utilities, animations and Tailwind plugins.
+- **Environment variables**, added to your `.env` without overwriting yours.
+- **Files anywhere in the project**, such as a route, a config file or rules for coding agents.
+
+## Ways to install
+
+### By namespace
+
+```bash
+npx shadcn@latest add {{namespace}}/terminal
+```
+
+[Installing components](/docs/installing-components) shows how to register the namespace once.
+
+### By URL
+
+```bash
+npx shadcn@latest add {{site}}/r/terminal.json
+```
+
+### Universal items
+
+Universal items need no React and no `components.json`, so they install into any repository:
+
+```bash
+npx shadcn@latest add {{site}}/r/gitattributes.json
+```
+
+### From a coding agent
+
+The shadcn MCP server works with any registry, including this one. Set it up once, with the namespace in your `components.json`:
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+It also supports Cursor, VS Code, Codex and OpenCode. Then ask for an item by name. Each component page has a prompt to copy as well.
+
+### In v0
+
+Pages of components that need no extra CSS have an "Open in v0" action in the menu next to "Copy page".
+
+## Browsing from the terminal
+
+```bash
+npx shadcn@latest list {{namespace}}
+npx shadcn@latest search {{namespace}} -q pixel
+npx shadcn@latest view {{namespace}}/terminal
+```
+
+## Endpoints
+
+| URL                                  | What it returns                           |
+| ------------------------------------ | ----------------------------------------- |
+| [/r/registry.json](/r/registry.json) | Every item, without file contents         |
+| `/r/<name>.json`                     | One item, with file contents              |
+| `/components/<name>.md`              | The documentation of an item, as Markdown |
