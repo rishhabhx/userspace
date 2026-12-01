@@ -1,0 +1,164 @@
+---
+title: Agents that dream
+description: Why agents forget, what compaction throws away, and why Claude, Mem0, Supermemory, Letta and LangChain all tidy memory while nobody is asking.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+tags: [agents, memory]
+---
+
+It is the third hour. Your agent has read forty files, run the tests nineteen times, and fixed a bug you had forgotten about. Then it renames a column in the payments table.
+
+You told it not to. It was the first thing you said, in a sentence of five words. The sentence is gone.
+
+Nothing crashed. Somewhere in the second hour the conversation grew too long, so the agent wrote itself a summary and dropped the rest. It was a good summary. It had the goal, the files and the next step. It just didn't have your sentence.
+
+This is a post about that sentence: why agents lose it, and the odd idea several teams had for keeping it. They let their agents dream.
+
+## The desk
+
+A context window is a desk. Everything the agent knows about your task has to lie on it: each message, each file, each line of test output.
+
+Desks fill up. Worse, you think badly at a messy one, and so do models. Anthropic calls it [context rot](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): as the window fills, a model gets worse at recalling what is in it. A bigger desk delays the problem. It does not solve it.
+
+So agents clear the desk, and there are three ways to do it.
+
+| Way             | What happens                                        | What you lose                   |
+| --------------- | --------------------------------------------------- | ------------------------------- |
+| Sweep           | Old tool results are removed                        | Things you can fetch again      |
+| Put in a drawer | Large results become a file, and a note where it is | Nothing, if you open the drawer |
+| Summarize       | The past becomes a few paragraphs                   | Whatever the summary left out   |
+
+Claude's [context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) sweeps. Past 100,000 tokens by default, it clears the oldest tool results, keeps the latest three, and leaves a placeholder behind. LangChain's [Deep Agents](https://docs.langchain.com/oss/python/deepagents/context-engineering) use drawers: a result over 20,000 tokens goes to a file, and the agent keeps the path and the first ten lines.
+
+Summaries come last, because they are the only step that can lose something for good. Claude's [threshold compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) writes one at 150,000 tokens by default. Deep Agents wait until the window is 85% full, keep the most recent tenth, and save the full conversation to disk as the record.
+
+Use them in that order. Throw away what you can fetch, file what you can't, and summarize only what is left.
+
+## A letter you can't answer
+
+Why does a good summary still lose your sentence?
+
+Think of a summary as a letter to yourself. You write it now and wake up later with no memory except the letter. You can't write back to ask what you meant. And here is the hard part: while writing, you don't know what you will be asked.
+
+A [paper from August](https://arxiv.org/abs/2608.01326) makes this exact. Its authors prove that writing a compaction summary is the same problem as one-way communication, an old topic in computer science where one person sends a single message and the other must answer questions from it alone. How long the letter has to be depends on the questions. If you may be asked about any detail at all, it can't be much shorter than the past itself.
+
+When your agent wrote its letter, nothing was happening with payments. So payments wasn't in it.
+
+Try it. The same short session, kept in four ways, and one question at the end. It is an illustration, written by hand.
+
+<ComponentPreview name="compaction-demo" />
+
+Look closely at "Summarized", because two things went wrong there. Your rule disappeared. And "a blog post says renaming is safe" turned into "renaming is safe". The first is forgetting. The second is worse, and we will come back to it.
+
+<Callout title="The cheapest fix">
+  Don't leave rules on the desk. Claude Code's
+  [docs](https://code.claude.com/docs/en/memory) explain that a project's root
+  `CLAUDE.md` survives compaction, because it is read from disk again. An
+  instruction given only in the conversation may not.
+</Callout>
+
+## What sleep is for
+
+You have the same problem, and you solve it every night.
+
+In 1995, three scientists asked [why brains have two memory systems](https://doi.org/10.1037/0033-295X.102.3.419) instead of one. Their answer was that one learns fast and one learns slowly. The hippocampus catches today at once. The neocortex takes it in bit by bit, mixed with everything older, so that the new does not wipe out the old.
+
+Much later, Erik Hoel offered a [stranger thought](https://arxiv.org/abs/2007.09560). Why are dreams so weird? Perhaps because a brain that only replays its day would overfit, like a neural network that memorizes its training data. On this view the weirdness is the point. It is a hypothesis, and an agent is not a brain.
+
+But the shape of the idea travels well:
+
+> Learn quickly while awake. Tidy up slowly while nobody is asking.
+
+## Five ways to dream
+
+Three products now use the word itself. Two others do the same thing under the name of sleep.
+
+```mermaid title="One night"
+graph LR
+  Memory --> Dream
+  Sessions --> Dream
+  Dream --> Draft
+  Draft --> Review
+```
+
+**Claude** has [dreams](https://platform.claude.com/docs/en/managed-agents/dreams), in research preview. A dream reads a memory store and up to 100 past sessions, then writes a new store with duplicates merged, stale entries replaced and new insights added. It can take minutes or a few hours. The best detail is what it doesn't do: the original store is never changed, so you can read the dream and throw it away.
+
+```ts title="tonight.ts"
+const dream = await client.beta.dreams.create({
+  inputs: [
+    { type: "memory_store", memory_store_id: storeId },
+    { type: "sessions", session_ids: todaysSessions },
+  ],
+  model: "claude-opus-5-5",
+  instructions: "Keep every rule the user gave, and who said it.",
+})
+```
+
+**Mem0** splits the work. By day, [adding](https://docs.mem0.ai/core-concepts/how-it-works) only adds: move from Austin to Seattle and both facts are stored. Its platform then runs [Dream](https://docs.mem0.ai/platform/features/dream), which marks outdated facts as superseded and merges duplicates as they arrive. If you turn it on, it also looks for patterns every week or every day, depending on the plan, and each pattern links back to the memories it came from. The docs make one promise: "Nothing Dream does is destructive."
+
+**Supermemory** dreams [by default](https://supermemory.ai/docs/concepts/how-it-works). Your document is searchable first. Its facts come later, in a phase called dreaming, where related documents are grouped so that memories form from a whole conversation. New facts can [update, extend or derive](https://supermemory.ai/docs/concepts/graph-memory) from old ones. Even forgetting has a design: facts last until they change, preferences grow stronger with repetition, and episodes fade.
+
+**Letta** gives the job to [someone else](https://www.letta.com/blog/sleep-time-compute). The agent you talk to can't edit its own core memory. A second agent does that in the background. Letta suggests a fast model for talking and a stronger, slower one for sleeping, since nobody is waiting. The [paper behind it](https://arxiv.org/abs/2504.13171) found that thinking ahead cut the thinking needed at answer time by about five times, at the same accuracy, on two math benchmarks.
+
+**LangChain** keeps it [plain](https://docs.langchain.com/oss/python/deepagents/memory): a second agent on a cron schedule that reads recent conversations and merges what matters. Its advice is just as plain. Match the schedule to how often people talk to your agent, and remember that for most applications, writing memories during the conversation is enough.
+
+Side by side, they agree on more than they differ. Write quickly. Consolidate later, somewhere else. Keep the original.
+
+## Nightmares
+
+Remember the blog post inside the demo, the one that said renaming is safe?
+
+A memory is not only a claim. It is also who said it, and that tells you what the claim may be used for. "Never touch payments", from you, is an order. "Renaming is safe", from a web page, is gossip. Consolidation loves to drop that second half, because it reads better without it.
+
+In August, researchers gave this a name, [authority collapse](https://arxiv.org/abs/2608.01679), and measured it across seven ways of consolidating and seven models. It showed up in 48 of 49 combinations. In a controlled test, agents with collapsed memories and no label for authority took an action nobody had authorized 50.3% of the time on average.
+
+That is the nightmare: a stranger's sentence goes to sleep as gossip and wakes up as law. And it doesn't need a bug. It needs only a tidy summary.
+
+The same paper has the cure. Storing a label for authority with each memory brought unauthorized actions down from 16.9% to zero in the full test, and the agents stayed about as good at their real work.
+
+## How to sleep well
+
+If you build one of these, you don't need much. Start with a memory that remembers where it came from.
+
+```ts title="memory.ts"
+type Memory = {
+  claim: string
+  /** Decides what the claim may be used for. */
+  source: "user" | "tool" | "web" | "inferred"
+  /** Messages it came from, so it can be checked. */
+  evidence: string[]
+  /** Last time it was known to be true. */
+  seenAt: string
+  /** The memory it replaced, which is kept. */
+  replaces?: string
+}
+```
+
+Then six rules, each learned from somebody above.
+
+1. **Rules live off the desk.** Put them in a file that is read again, not in a message that gets summarized.
+2. **Never dream in place.** Write a new memory and swap it in.
+3. **Keep the source with the claim.** If merging two memories would mix a user and a web page, don't merge them.
+4. **Replace, don't erase.** The old fact is how you find out that the new one is wrong.
+5. **Let things age differently.** A rule should not fade the way a Tuesday does.
+6. **Read the dream.** At least at first, look at what changed before anyone acts on it.
+
+## Waking up
+
+We usually talk about memory as if more were better. But you don't remember most of today, and tomorrow that will help you. Forgetting was never the bug. Forgetting without choosing was.
+
+So the interesting question about an agent isn't how much it can hold. It is what it does at night, when the desk is empty, nobody is asking, and it has a few quiet hours to decide which five words were the ones that mattered.
+
+## Sources
+
+- Anthropic: [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction), [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing), [Dreams](https://platform.claude.com/docs/en/managed-agents/dreams), [Claude Code memory](https://code.claude.com/docs/en/memory)
+- LangChain: [Context engineering in Deep Agents](https://docs.langchain.com/oss/python/deepagents/context-engineering), [Memory](https://docs.langchain.com/oss/python/deepagents/memory)
+- Mem0: [How Mem0 works](https://docs.mem0.ai/core-concepts/how-it-works), [Dream](https://docs.mem0.ai/platform/features/dream)
+- Supermemory: [How it works](https://supermemory.ai/docs/concepts/how-it-works), [Graph memory](https://supermemory.ai/docs/concepts/graph-memory)
+- Letta: [Sleep-time compute](https://www.letta.com/blog/sleep-time-compute), and the paper by Lin et al., [2504.13171](https://arxiv.org/abs/2504.13171)
+- Tirmazi et al., [Context Compaction Theory](https://arxiv.org/abs/2608.01326), 2026
+- Zhan et al., [When Memory Becomes Authority](https://arxiv.org/abs/2608.01679), 2026
+- McClelland, McNaughton and O'Reilly, [Why there are complementary learning systems in the hippocampus and neocortex](https://doi.org/10.1037/0033-295X.102.3.419), 1995
+- Hoel, [The overfitted brain](https://arxiv.org/abs/2007.09560), 2020
+
+Product details are as documented on 2 December 2026. Several of these features are previews and will change.
