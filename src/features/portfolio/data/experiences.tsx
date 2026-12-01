@@ -5,12 +5,12 @@ import type { Experience } from "@/features/portfolio/types/experiences"
 export const EXPERIENCES: Experience[] = [
   {
     id: "asklexy",
-    companyName: "AskLexy",
+    companyName: "asklexy",
     isCurrentEmployer: true,
     positions: [
       {
-        id: "cto",
-        title: "Co-founder & CTO",
+        id: "founding-engineer",
+        title: "founding engineer",
         icon: <CodeXmlIcon />,
       },
     ],

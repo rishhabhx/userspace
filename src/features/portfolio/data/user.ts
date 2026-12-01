@@ -4,25 +4,25 @@ export const USER: User = {
   firstName: "Rishabh",
   lastName: "Prashar",
   displayName: "Rishabh Prashar",
-  bio: "slow vim user.",
+  bio: "building userspace",
   taglines: [
-    "slow vim user.",
-    "Software engineer.",
-    "Co-founder and CTO, AskLexy.",
+    "building userspace",
+    "founding engineer @ asklexy",
+    "software engineer",
   ],
   location: "userspace",
   emailB64: "cmlzaGFiaC51bml2QGdtYWlsLmNvbQ==",
-  jobTitle: "Software engineer, co-founder and CTO of AskLexy",
+  jobTitle: "software engineer, founding engineer at asklexy",
   jobs: [
     {
-      title: "Co-founder & CTO",
-      company: "AskLexy",
+      title: "founding engineer",
+      company: "asklexy",
       experienceId: "asklexy",
     },
   ],
-  about: `- I'm a software engineer, and co-founder and CTO of AskLexy.
-- Most of my work is in TypeScript, Node.js, Python, Django, React, Next.js and AWS. I'm exploring Go and Rust.
-- I'm interested in backend engineering and distributed systems, systems programming, AI agents and the harnesses that run them, real-time voice AI, developer tooling, and CLI and TUI applications.
+  about: `- i'm a software engineer, and founding engineer at asklexy.
+- most of my work is in typescript, node.js, python, django, react, next.js and aws. i'm exploring go and rust.
+- i'm interested in backend engineering and distributed systems, systems programming, ai agents and the harnesses that run them, real-time voice ai, developer tooling, and cli and tui applications.
 `,
   keywords: ["rishabh prashar", "asklexy", "userspace"],
 }

@@ -23,7 +23,7 @@ export const BRAND = {
 export const SITE_INFO = {
   name: USER.displayName,
   url: process.env.NEXT_PUBLIC_APP_URL || "https://crimzon.dev",
-  description: `${USER.jobTitle}. ${USER.bio}`,
+  description: `${USER.jobTitle}. ${USER.bio}.`,
   keywords: USER.keywords,
 }
 
