@@ -28,8 +28,7 @@ export const SECTIONS = {
     title: "Packages",
     itemLabel: "package",
     heading: "Small, versioned libraries.",
-    description:
-      "Independently versioned TypeScript libraries published to npm.",
+    description: "Independent libraries you install as dependencies.",
     shortcut: "p",
   },
   tools: {

@@ -26,7 +26,7 @@ export const USER: User = {
 - i like building tools and designing systems. most of that goes into component registries, packages and dev tools.
 - i'm building userspace, an open-source home for the things i make:
   - [component registry](/components): react components for dev tools, ai apps and dashboards. copy the source, own it, change it.
-  - [npm packages](/packages): small typescript libraries, each with its own version.
+  - [packages](/packages): small libraries, each with its own version.
   - [dev tools](/tools): cli and tui apps, dashboards and debuggers.
   - [lab](/lab): experiments that may turn into any of the above, or not.
   - [writing](/writing) and [docs](/docs): how systems work, and how to use everything here.
