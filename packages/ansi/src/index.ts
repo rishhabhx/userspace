@@ -7,12 +7,8 @@ export {
   type ParserOptions,
   type Segment,
 } from "./parser.ts"
-export {
-  createScreen,
-  type Line,
-  type Screen,
-  type ScreenOptions,
-} from "./screen.ts"
+export type { Line } from "./row.ts"
+export { createScreen, type Screen, type ScreenOptions } from "./screen.ts"
 export { createAnsiStream } from "./stream.ts"
 export { strip } from "./strip.ts"
 export type { Color, Style, Underline } from "./style.ts"

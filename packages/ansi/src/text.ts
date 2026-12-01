@@ -1,4 +1,5 @@
-import { createScreen, type Line, type ScreenOptions } from "./screen.ts"
+import type { Line } from "./row.ts"
+import { createScreen, type ScreenOptions } from "./screen.ts"
 
 export type TextOptions = Omit<ScreenOptions, "maxLines"> & {
   /** Keeps the start and the end of longer output, and notes what was cut. */

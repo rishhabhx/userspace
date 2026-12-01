@@ -1,8 +1,9 @@
 import { readLink, SAFE_PROTOCOLS } from "./link.ts"
-import type { ParserOptions, Segment } from "./parser.ts"
-import { createSgr, isSameStyle, PLAIN, type Style } from "./style.ts"
+import type { ParserOptions } from "./parser.ts"
+import { Row, type Line } from "./row.ts"
+import { createSgr, PLAIN, type Style } from "./style.ts"
 import { createTokenizer, type Csi } from "./tokenizer.ts"
-import { charWidth } from "./width.ts"
+import { clusters, clusterWidth, isNarrow, join, mayJoin } from "./width.ts"
 
 export type ScreenOptions = ParserOptions & {
   /** Wraps lines at this width. Set it to the width of the PTY, if there is one. */
@@ -11,13 +12,6 @@ export type ScreenOptions = ParserOptions & {
   rows?: number
   /** Keeps only this many lines, dropping the oldest. Unlimited by default. */
   maxLines?: number
-}
-
-/** A line as shown. It is replaced, never changed, so it can be memoized. */
-export type Line = {
-  /** Stays the same while the line is updated, and is never reused. */
-  readonly id: number
-  readonly segments: readonly Segment[]
 }
 
 export type Screen = {
@@ -32,17 +26,6 @@ export type Screen = {
   reset(): void
 }
 
-/** A row of cells. The right half of a wide character is an empty string. */
-type Row = {
-  id: number
-  chars: string[]
-  styles: Style[]
-  links: (string | undefined)[]
-  snapshot: Line | null
-}
-
-type Cursor = { x: number; y: number; style: Style }
-
 /**
  * Rows, with the index of the first one on screen. Rows above it have scrolled
  * away and can no longer change. `x` may be one past the last column: the line
@@ -53,7 +36,12 @@ type Buffer = {
   base: number
   x: number
   y: number
-  saved: Cursor
+  saved: { x: number; y: number; style: Style }
+  /** First and last row of the scroll region, counted from `base`. */
+  top: number
+  bottom: number
+  /** Tab stops, or null for one every eight columns. */
+  tabs: Set<number> | null
 }
 
 const TAB = 8
@@ -78,121 +66,89 @@ export function createScreen({
   maxLines = Infinity,
   protocols = SAFE_PROTOCOLS,
 }: ScreenOptions = {}): Screen {
+  /** Where cursor movement stops on lines that never wrap. */
+  const limit = Math.min(columns, MAX_COUNT)
   const applySgr = createSgr()
+
   let nextId = 0
-  let main = createBuffer()
+  let main = createBuffer(height)
   let buffer = main
+  /** The cursor saved on the alternate screen, which outlives it. */
+  let alternateSaved = main.saved
   let style: Style = PLAIN
   let link: string | undefined
+  /** The character before the cursor, which the next chunk may still extend. */
+  let previous: { text: string; width: number } | null = null
   let dropped = 0
   let view: readonly Line[] | null = null
   /** Lines that still exist, but are over the limit. */
   let hidden = 0
 
-  const createRow = (): Row => ({
-    id: nextId++,
-    chars: [],
-    styles: [],
-    links: [],
-    snapshot: null,
-  })
+  const createRow = () => new Row(nextId++)
 
-  const bottom = () => buffer.base + height - 1
+  const lastRow = () => buffer.base + height - 1
 
   /** The last column, where movement stops. */
   const column = () => Math.min(buffer.x, columns - 1)
 
-  /** The row at an index, ready to be changed. */
+  /** The row at an index, about to be changed. */
   const rowAt = (index: number): Row => {
     while (buffer.rows.length <= index) buffer.rows.push(createRow())
-    const row = buffer.rows[index] as Row
-    row.snapshot = null
     view = null
-    return row
+    return buffer.rows[index] as Row
   }
 
   const currentRow = () => rowAt(buffer.y)
 
-  const setCell = (row: Row, index: number, char: string, look: Style) => {
-    for (let i = row.chars.length; i < index; i++) {
-      row.chars[i] = " "
-      row.styles[i] = PLAIN
-      row.links[i] = undefined
-    }
-    row.chars[index] = char
-    row.styles[index] = look
-    row.links[index] = look === PLAIN && char === " " ? undefined : link
+  const regionTop = () => buffer.base + buffer.top
+
+  const regionBottom = () => buffer.base + buffer.bottom
+
+  /** Moves lines up within the region, starting at a row. */
+  const scrollUp = (from: number, count: number) => {
+    const end = regionBottom()
+    const amount = Math.min(count, end - from + 1)
+    rowAt(end)
+    buffer.rows.splice(from, amount)
+    buffer.rows.splice(
+      end - amount + 1,
+      0,
+      ...Array.from({ length: amount }, createRow)
+    )
   }
 
-  /** Half of a wide character is not a character, so it becomes a space. */
-  const splitAt = (row: Row, index: number) => {
-    if (index > 0 && row.chars[index] === "") {
-      row.chars[index - 1] = " "
-      row.chars[index] = " "
-    }
-  }
-
-  const blank = (row: Row, from: number, to: number) => {
-    const end = Math.min(to, row.chars.length)
-    if (from >= end) return
-    splitAt(row, from)
-    splitAt(row, end)
-    for (let i = from; i < end; i++) {
-      row.chars[i] = " "
-      row.styles[i] = PLAIN
-      row.links[i] = undefined
-    }
-  }
-
-  const truncate = (row: Row, length: number) => {
-    if (row.chars.length <= length) return
-    splitAt(row, length)
-    row.chars.length = row.styles.length = row.links.length = length
-  }
-
-  const clear = (index: number) => {
-    if (index < buffer.rows.length) truncate(rowAt(index), 0)
-  }
-
-  /** Removes rows on screen, filling up with blank ones from the bottom. */
-  const removeRows = (index: number, count: number) => {
-    buffer.rows.splice(index, Math.min(count, bottom() - index + 1))
-    view = null
-  }
-
-  /** Inserts blank rows, pushing the last ones off the bottom of the screen. */
-  const insertRows = (index: number, count: number) => {
-    const amount = Math.min(count, bottom() - index + 1)
-    buffer.rows.splice(index, 0, ...Array.from({ length: amount }, createRow))
-    buffer.rows.length = Math.min(buffer.rows.length, bottom() + 1)
-    view = null
+  /** Moves lines down within the region, starting at a row. */
+  const scrollDown = (from: number, count: number) => {
+    const end = regionBottom()
+    const amount = Math.min(count, end - from + 1)
+    rowAt(end)
+    buffer.rows.splice(end - amount + 1, amount)
+    buffer.rows.splice(from, 0, ...Array.from({ length: amount }, createRow))
   }
 
   const lineFeed = () => {
     currentRow()
 
-    if (buffer.y < bottom()) {
+    if (buffer.y === regionBottom()) {
+      if (buffer.top === 0 && buffer === main) {
+        // Lines that leave at the very top are kept.
+        rowAt(buffer.y)
+        buffer.rows.splice(buffer.y + 1, 0, createRow())
+        buffer.base++
+        buffer.y++
+        trim()
+      } else {
+        scrollUp(regionTop(), 1)
+      }
+    } else if (buffer.y < lastRow()) {
       buffer.y++
-    } else if (buffer === main) {
-      buffer.base++
-      buffer.y++
-      freeze()
-    } else {
-      // The alternate screen keeps nothing that scrolls away.
-      buffer.rows.shift()
     }
 
     currentRow()
   }
 
-  /** A row that has scrolled away needs its text, but no longer its cells. */
-  const freeze = () => {
-    const row = buffer.rows[buffer.base - 1]
-
-    if (row) {
-      row.snapshot = snapshot(row)
-      row.chars = row.styles = row.links = []
-    }
+  const trim = () => {
+    buffer.rows[buffer.base - 1]?.freeze()
 
     const excess = Math.min(
       buffer.base,
@@ -208,45 +164,101 @@ export function createScreen({
     }
   }
 
+  const wrap = () => {
+    // A wide character that does not fit leaves its column empty.
+    currentRow().truncate(buffer.x)
+    buffer.x = 0
+    lineFeed()
+  }
+
+  const writeNarrow = (text: string) => {
+    let rest = text
+
+    while (rest) {
+      if (buffer.x >= columns) wrap()
+
+      const part = rest.slice(0, columns - buffer.x)
+      currentRow().write(buffer.x, part, part.length, style, link)
+      buffer.x += part.length
+      rest = rest.slice(part.length)
+    }
+
+    previous = { text: text.slice(-1), width: 1 }
+  }
+
+  const writeCluster = (text: string) => {
+    const whole = previous && join(previous.text, text)
+
+    if (previous && whole !== null) {
+      const added = whole.slice(previous.text.length)
+      const room = columns - buffer.x
+      const grow = Math.min(clusterWidth(whole) - previous.width, room)
+      const extra = Math.max(0, grow)
+
+      if (added) currentRow().join(buffer.x, previous.width, added, extra)
+      buffer.x += extra
+      previous = { text: whole, width: previous.width + extra }
+      return
+    }
+
+    const width = clusterWidth(text)
+
+    // A mark without anything to mark.
+    if (width === 0) return
+
+    if (buffer.x + width > columns && buffer.x > 0) wrap()
+
+    currentRow().write(buffer.x, text, width, style, link)
+    buffer.x += width
+    previous = { text, width }
+  }
+
   const write = (text: string) => {
-    let row = currentRow()
+    if (isNarrow(text) && !(previous && mayJoin(previous.text))) {
+      writeNarrow(text)
+      return
+    }
 
-    for (const char of text) {
-      const width = charWidth(char)
-
-      if (width === 0) {
-        let target = Math.min(buffer.x, row.chars.length) - 1
-        while (target > 0 && row.chars[target] === "") target--
-        if (target >= 0) row.chars[target] += char
-        continue
-      }
-
-      if (buffer.x + width > columns && buffer.x > 0) {
-        // A wide character that does not fit leaves its column empty.
-        truncate(row, buffer.x)
-        buffer.x = 0
-        lineFeed()
-        row = currentRow()
-      }
-
-      splitAt(row, buffer.x)
-      splitAt(row, buffer.x + width)
-      setCell(row, buffer.x, char, style)
-      if (width === 2) setCell(row, buffer.x + 1, "", style)
-
-      buffer.x += width
+    for (const cluster of clusters(text)) {
+      writeCluster(cluster)
     }
   }
 
+  const nextTab = (x: number) => {
+    if (!buffer.tabs)
+      return Math.min((Math.floor(x / TAB) + 1) * TAB, limit - 1)
+    for (let i = x + 1; i < limit; i++) if (buffer.tabs.has(i)) return i
+    return limit - 1
+  }
+
+  const previousTab = (x: number) => {
+    if (!buffer.tabs) return Math.max(0, Math.ceil(x / TAB) - 1) * TAB
+    for (let i = x - 1; i > 0; i--) if (buffer.tabs.has(i)) return i
+    return 0
+  }
+
+  const ownTabs = () => {
+    if (!buffer.tabs) {
+      buffer.tabs = new Set()
+      for (let i = 0; i < limit; i += TAB) buffer.tabs.add(i)
+    }
+    return buffer.tabs
+  }
+
   const control = (code: number) => {
+    previous = null
+
     switch (code) {
       case 0x08:
         buffer.x = Math.max(0, column() - 1)
         break
       case 0x09:
+        // Tabs reach further than other movement, as they cost a byte each.
         if (buffer.x < columns) {
-          const next = (Math.floor(buffer.x / TAB) + 1) * TAB
-          buffer.x = Math.min(next, columns - 1)
+          buffer.x =
+            buffer.x >= limit - 1 && columns > limit
+              ? buffer.x + TAB - (buffer.x % TAB)
+              : nextTab(buffer.x)
         }
         break
       case 0x0a:
@@ -259,69 +271,58 @@ export function createScreen({
       case 0x0d:
         buffer.x = 0
         break
+      case 0x84:
+        lineFeed()
+        break
+      case 0x88:
+        ownTabs().add(buffer.x)
+        break
     }
   }
 
   const moveTo = (x: number, y: number) => {
-    buffer.x = Math.max(0, Math.min(x, Math.min(columns, MAX_COUNT) - 1))
-    buffer.y = Math.max(buffer.base, Math.min(y, bottom()))
+    buffer.x = Math.max(0, Math.min(x, limit - 1))
+    buffer.y = Math.max(buffer.base, Math.min(y, lastRow()))
+  }
+
+  /** Moves up or down, stopping at the edge of the region when inside it. */
+  const moveBy = (x: number, rows: number) => {
+    const { y } = buffer
+    const first = y >= regionTop() ? regionTop() : buffer.base
+    const last = y <= regionBottom() ? regionBottom() : lastRow()
+    moveTo(x, Math.max(first, Math.min(y + rows, last)))
   }
 
   const eraseLine = (mode: number) => {
     const row = currentRow()
-    if (mode === 0) truncate(row, buffer.x)
-    else if (mode === 1) blank(row, 0, buffer.x + 1)
-    else if (mode === 2) truncate(row, 0)
+    if (mode === 0) row.truncate(buffer.x)
+    else if (mode === 1) row.blank(0, buffer.x + 1)
+    else if (mode === 2) row.truncate(0)
+  }
+
+  const clearRows = (from: number, to: number) => {
+    for (let i = from; i < Math.min(to, buffer.rows.length); i++) {
+      rowAt(i).truncate(0)
+    }
   }
 
   const eraseDisplay = (mode: number) => {
+    view = null
+
     if (mode === 0) {
       eraseLine(0)
       buffer.rows.length = Math.min(buffer.rows.length, buffer.y + 1)
     } else if (mode === 1) {
-      for (let i = buffer.base; i < buffer.y; i++) clear(i)
+      clearRows(buffer.base, buffer.y)
       eraseLine(1)
     } else if (mode === 2) {
-      for (let i = buffer.base; i <= bottom(); i++) clear(i)
+      clearRows(buffer.base, lastRow() + 1)
     } else if (mode === 3) {
       buffer.rows.splice(0, buffer.base)
       buffer.y -= buffer.base
       buffer.saved.y -= buffer.base
       buffer.base = 0
     }
-
-    view = null
-  }
-
-  const deleteChars = (count: number) => {
-    const row = currentRow()
-    const x = (buffer.x = column())
-    splitAt(row, x)
-    splitAt(row, x + count)
-    row.chars.splice(x, count)
-    row.styles.splice(x, count)
-    row.links.splice(x, count)
-  }
-
-  const insertChars = (count: number) => {
-    const row = currentRow()
-    const x = (buffer.x = column())
-    if (x >= row.chars.length) return
-
-    const limit = Math.min(columns, MAX_COUNT)
-    const amount = Math.max(0, Math.min(count, limit - x))
-
-    // Everything after the cursor is pushed off the line.
-    if (x + amount >= limit) {
-      truncate(row, x)
-      return
-    }
-
-    splitAt(row, x)
-    row.chars.splice(x, 0, ...fill(amount, " "))
-    row.styles.splice(x, 0, ...fill(amount, PLAIN))
-    row.links.splice(x, 0, ...fill(amount, undefined))
-    truncate(row, limit)
   }
 
   const save = () => {
@@ -337,8 +338,16 @@ export function createScreen({
   const setAlternate = (on: boolean) => {
     if (on === (buffer !== main)) return
 
-    const { x, y, base } = buffer
-    buffer = on ? createBuffer() : main
+    const { x, y, base, saved } = buffer
+
+    if (on) {
+      buffer = createBuffer(height)
+      buffer.saved = alternateSaved
+    } else {
+      buffer = main
+      alternateSaved = saved
+    }
+
     buffer.x = x
     buffer.y = buffer.base + (y - base)
     view = null
@@ -362,18 +371,32 @@ export function createScreen({
     }
   }
 
+  const setRegion = (first: number, last: number) => {
+    const bottom = last === 0 || last > height ? height : last
+    const top = first || 1
+
+    if (bottom > top) {
+      buffer.top = top - 1
+      buffer.bottom = bottom - 1
+      moveTo(0, buffer.base)
+    }
+  }
+
+  const isInRegion = () => buffer.y >= regionTop() && buffer.y <= regionBottom()
+
   const csi = ({ prefix, params, intermediates, final }: Csi) => {
+    if (final === "m" && !prefix && !intermediates) {
+      style = applySgr(style, params)
+      return
+    }
+
+    previous = null
     if (intermediates) return
 
     if (prefix) {
       if (prefix === "?" && (final === "h" || final === "l")) {
         for (const mode of params.split(";")) setMode(mode, final === "h")
       }
-      return
-    }
-
-    if (final === "m") {
-      style = applySgr(style, params)
       return
     }
 
@@ -384,11 +407,10 @@ export function createScreen({
 
     switch (final) {
       case "A":
-        moveTo(column(), buffer.y - count)
+        moveBy(column(), -count)
         break
       case "B":
-      case "e":
-        moveTo(column(), buffer.y + count)
+        moveBy(column(), count)
         break
       case "C":
       case "a":
@@ -398,10 +420,10 @@ export function createScreen({
         moveTo(column() - count, buffer.y)
         break
       case "E":
-        moveTo(0, buffer.y + count)
+        moveBy(0, count)
         break
       case "F":
-        moveTo(0, buffer.y - count)
+        moveBy(0, -count)
         break
       case "G":
       case "`":
@@ -410,9 +432,27 @@ export function createScreen({
       case "d":
         moveTo(column(), buffer.base + count - 1)
         break
+      case "e":
+        moveTo(column(), buffer.y + count)
+        break
       case "H":
       case "f":
         moveTo(Math.min(second || 1, MAX_COUNT) - 1, buffer.base + count - 1)
+        break
+      case "I":
+        for (let i = 0; i < count && buffer.x < limit - 1; i++) {
+          buffer.x = nextTab(buffer.x)
+        }
+        break
+      case "Z":
+        if (buffer.x >= columns) break
+        for (let i = 0; i < count && buffer.x > 0; i++) {
+          buffer.x = previousTab(buffer.x)
+        }
+        break
+      case "g":
+        if (first === 0) ownTabs().delete(buffer.x)
+        else if (first === 3) buffer.tabs = new Set()
         break
       case "J":
         eraseDisplay(first)
@@ -422,30 +462,36 @@ export function createScreen({
         break
       case "X":
         buffer.x = column()
-        blank(currentRow(), buffer.x, buffer.x + count)
+        currentRow().blank(buffer.x, buffer.x + count)
         break
       case "P":
-        deleteChars(count)
+        buffer.x = column()
+        currentRow().remove(buffer.x, count)
         break
       case "@":
-        insertChars(count)
+        buffer.x = column()
+        currentRow().insert(buffer.x, count, limit)
         break
       case "L":
-        currentRow()
-        insertRows(buffer.y, count)
-        buffer.x = 0
+        if (isInRegion()) {
+          scrollDown(buffer.y, count)
+          buffer.x = 0
+        }
         break
       case "M":
-        currentRow()
-        removeRows(buffer.y, count)
-        buffer.x = 0
+        if (isInRegion()) {
+          scrollUp(buffer.y, count)
+          buffer.x = 0
+        }
         break
       case "S":
-        removeRows(buffer.base, count)
+        scrollUp(regionTop(), count)
         break
       case "T":
-        currentRow()
-        insertRows(buffer.base, count)
+        scrollDown(regionTop(), count)
+        break
+      case "r":
+        setRegion(first, second)
         break
       case "s":
         save()
@@ -457,6 +503,7 @@ export function createScreen({
   }
 
   const esc = (intermediates: string, final: string) => {
+    previous = null
     if (intermediates) return
 
     switch (final) {
@@ -477,22 +524,23 @@ export function createScreen({
         buffer.x = 0
         lineFeed()
         break
+      case "H":
+        ownTabs().add(buffer.x)
+        break
       case "M":
         buffer.x = column()
-        if (buffer.y > buffer.base) {
-          buffer.y--
-        } else {
-          currentRow()
-          insertRows(buffer.base, 1)
-        }
+        if (buffer.y === regionTop()) scrollDown(buffer.y, 1)
+        else if (buffer.y > buffer.base) buffer.y--
         break
     }
   }
 
   const reset = () => {
-    main = buffer = createBuffer()
+    main = buffer = createBuffer(height)
+    alternateSaved = main.saved
     style = PLAIN
     link = undefined
+    previous = null
     dropped = 0
     view = null
   }
@@ -510,7 +558,7 @@ export function createScreen({
 
   const lines = () => {
     if (!view) {
-      const all = buffer.rows.map((row) => (row.snapshot ??= snapshot(row)))
+      const all = buffer.rows.map((row) => row.line())
       while (all.at(-1)?.segments.length === 0) all.pop()
       hidden = Math.max(0, all.length - maxLines)
       view = hidden > 0 ? all.slice(hidden) : all
@@ -530,55 +578,15 @@ export function createScreen({
   }
 }
 
-function createBuffer(): Buffer {
+function createBuffer(height: number): Buffer {
   return {
     rows: [],
     base: 0,
     x: 0,
     y: 0,
     saved: { x: 0, y: 0, style: PLAIN },
+    top: 0,
+    bottom: height - 1,
+    tabs: null,
   }
-}
-
-function fill<Value>(length: number, value: Value): Value[] {
-  return Array.from({ length }, () => value)
-}
-
-function snapshot({ id, chars, styles, links }: Row): Line {
-  // Spaces that were only skipped over or erased are not content.
-  let length = chars.length
-  while (
-    length > 0 &&
-    chars[length - 1] === " " &&
-    styles[length - 1] === PLAIN
-  ) {
-    length--
-  }
-
-  const segments: Segment[] = []
-  let text = ""
-  let start = 0
-
-  for (let i = 0; i <= length; i++) {
-    const style = styles[start] as Style
-    const link = links[start]
-
-    if (
-      i === length ||
-      links[i] !== link ||
-      !isSameStyle(styles[i] as Style, style)
-    ) {
-      if (text) {
-        segments.push(
-          link === undefined ? { text, style } : { text, style, link }
-        )
-      }
-      text = ""
-      start = i
-    }
-
-    text += chars[i] ?? ""
-  }
-
-  return { id, segments }
 }

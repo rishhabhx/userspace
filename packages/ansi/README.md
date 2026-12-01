@@ -3,7 +3,7 @@
 Parse, clean and render terminal output for the web and for agents.
 
 - **Streaming.** Output can be cut anywhere, even inside an escape code or a character.
-- **Follows the cursor.** Spinners, progress bars and redrawn lines become the lines a person would see.
+- **Follows the cursor.** Spinners, progress bars and redrawn lines become the lines a person would see. Scroll regions, tab stops and line drawing work too.
 - **Made for models too.** Plain text within a line budget, without text that was hidden from people.
 - **Safe to render.** Text is escaped, links are checked, and a few bytes of hostile output cannot blow up memory.
 - **No dependencies.** ESM, typed, for browsers, Node.js and edge runtimes.
@@ -111,10 +111,11 @@ Treat terminal output as untrusted.
 
 ## Limits
 
-- Character widths follow a short table of wide ranges. Unusual emoji sequences may be off by a column.
-- A line keeps its cells until it scrolls away, at roughly 65 bytes per character, so cap the length of input you do not trust.
-- Scroll regions, tab stops and character sets are not supported.
-- Full-screen programs are followed on the alternate screen, which is discarded when they exit.
+- Characters are measured the way `string-width` does it. Terminals disagree about some emoji, so a line that mixes them with cursor movement may be off by a column.
+- A line costs about as much memory as its text. Once something in the middle of it changes, that becomes roughly 25 bytes per character.
+- A single character is cut after 64 code units, which no real one reaches.
+- Origin mode, insert mode and double-width lines are not supported.
+- Full-screen programs run on the alternate screen, which is discarded when they exit.
 
 ## License
 

@@ -1,3 +1,5 @@
+import { toGraphics } from "./charset.ts"
+
 /** A control sequence: `ESC [ prefix params intermediates final`. */
 export type Csi = {
   prefix: string
@@ -33,6 +35,8 @@ const OSC = 5
 const STRING = 6
 
 const BEL = 0x07
+const SO = 0x0e
+const SI = 0x0f
 const LF = 0x0a
 const CAN = 0x18
 const SUB = 0x1a
@@ -67,6 +71,30 @@ export function createTokenizer(handler: Handler): Tokenizer {
   let length = 0
   let carry = ""
 
+  /** Whether G0 and G1 draw lines, and which of them is in use. */
+  let graphics = [false, false]
+  let active = 0
+  let saved = { graphics, active }
+
+  const text = (value: string) => {
+    handler.text(graphics[active] ? toGraphics(value) : value)
+  }
+
+  const saveCharset = () => {
+    saved = { graphics: [...graphics], active }
+  }
+
+  const restoreCharset = () => {
+    graphics = [...saved.graphics]
+    active = saved.active
+  }
+
+  const resetCharset = () => {
+    graphics = [false, false]
+    active = 0
+    saved = { graphics, active }
+  }
+
   const enter = (next: number) => {
     state = next
     prefix = params = intermediates = data = ""
@@ -93,6 +121,12 @@ export function createTokenizer(handler: Handler): Tokenizer {
         break
       case DEL:
         break
+      case SO:
+        active = 1
+        break
+      case SI:
+        active = 0
+        break
       default:
         handler.control(code)
     }
@@ -118,8 +152,16 @@ export function createTokenizer(handler: Handler): Tokenizer {
           state = ESCAPE_INTERMEDIATE
         } else {
           const found = intermediates
+          const final = String.fromCharCode(code)
           enter(GROUND)
-          handler.esc(found, String.fromCharCode(code))
+
+          if (found === "(" || found === ")") {
+            graphics[found === "(" ? 0 : 1] = final === "0"
+          } else if (!found && final === "7") saveCharset()
+          else if (!found && final === "8") restoreCharset()
+          else if (!found && final === "c") resetCharset()
+
+          handler.esc(found, final)
         }
     }
   }
@@ -130,6 +172,12 @@ export function createTokenizer(handler: Handler): Tokenizer {
     if (code >= 0x40) {
       const sequence = { prefix, params, intermediates, final: char }
       enter(GROUND)
+
+      if (!sequence.prefix && !sequence.intermediates) {
+        if (char === "s") saveCharset()
+        else if (char === "u") restoreCharset()
+      }
+
       handler.csi(sequence)
     } else if (++length > MAX_CSI) {
       enter(CSI_IGNORE)
@@ -182,7 +230,7 @@ export function createTokenizer(handler: Handler): Tokenizer {
 
     // Inside a sequence, other control characters take effect immediately.
     if (code < 0x20) {
-      handler.control(code)
+      ground(code)
       return true
     }
 
@@ -228,7 +276,7 @@ export function createTokenizer(handler: Handler): Tokenizer {
         if (state === GROUND && !isControl(code)) {
           let end = index + 1
           while (end < input.length && !isControl(input.charCodeAt(end))) end++
-          handler.text(input.slice(index, end))
+          text(input.slice(index, end))
           index = end
         } else if (step(code)) {
           index++
@@ -239,7 +287,7 @@ export function createTokenizer(handler: Handler): Tokenizer {
     end() {
       const rest = carry
       carry = ""
-      if (rest && state === GROUND) handler.text(rest)
+      if (rest && state === GROUND) text(rest)
       enter(GROUND)
     },
   }

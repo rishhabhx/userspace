@@ -25,7 +25,7 @@ A test run, arriving in pieces of seven characters. It contains a spinner, a pro
 ## Features
 
 - Streams: output can be cut anywhere, even inside an escape code or a character.
-- Follows the cursor: spinners, progress bars and redrawn lines become the lines a person would see.
+- Follows the cursor: spinners, progress bars and redrawn lines become the lines a person would see. Scroll regions, tab stops and line drawing work too.
 - Plain text for models, within a line budget and without concealed text.
 - Safe HTML and React styles, with readable colors in light and dark mode.
 - No dependencies, and you only ship what you import.
@@ -137,11 +137,17 @@ Treat terminal output as untrusted.
 
 ## How it is tested
 
-Besides its own tests, the screen was compared with [xterm.js](https://xtermjs.org) on 27,000 random outputs, and styles on 38,303 cells. Both matched completely. One difference is deliberate: the short color form `38:2:r:g:b` is read as a color, while xterm.js reads its first number as a color space.
+Besides its own tests, the package was compared with two others:
+
+- With [xterm.js](https://xtermjs.org), on 50,397 random outputs and 38,303 styled cells. Both matched completely.
+- With [string-width](https://github.com/sindresorhus/string-width), on every character below U+3FFFF and 20,000 random mixes of emoji and scripts. Only the soft hyphen differs, which terminals draw.
+
+Two differences to xterm.js are deliberate. The short color form `38:2:r:g:b` is read as a color, while xterm.js reads its first number as a color space. And saving the cursor saves all character sets, as the standard asks, instead of only the current one.
 
 ## Limits
 
-- Character widths follow a short table of wide ranges, so unusual emoji sequences may be off by a column.
-- A line keeps its cells until it scrolls away, at roughly 65 bytes per character, so cap the length of input you do not trust.
-- Scroll regions, custom tab stops and character sets are not supported.
+- Characters are measured the way `string-width` does it. Terminals disagree about some emoji, so a line that mixes them with cursor movement may be off by a column.
+- A line costs about as much memory as its text. Once something in the middle of it changes, that becomes roughly 25 bytes per character.
+- A single character is cut after 64 code units, which no real one reaches.
+- Origin mode, insert mode and double-width lines are not supported.
 - Full-screen programs run on the alternate screen, which is discarded when they exit.
