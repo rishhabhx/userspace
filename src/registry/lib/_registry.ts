@@ -16,19 +16,4 @@ export const lib: Registry["items"] = [
     ],
     categories: ["graphics"],
   },
-  {
-    name: "reading-time",
-    type: "registry:lib",
-    title: "Reading time",
-    description:
-      "Minutes to read a Markdown or MDX document, without counting code.",
-    files: [
-      {
-        path: "lib/reading-time/reading-time.ts",
-        type: "registry:lib",
-        target: "@lib/reading-time.ts",
-      },
-    ],
-    categories: ["content"],
-  },
 ]

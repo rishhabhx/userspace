@@ -1,0 +1,149 @@
+---
+title: Patch review
+description: Changes an agent proposes, accepted or rejected one hunk at a time.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="patch-review-demo" />
+
+<DocDependencies name="patch-review" />
+
+## Features
+
+- Reads a unified diff as it comes from `git diff` or an agent: new, deleted, renamed and binary files included.
+- Accept or reject each hunk, or all of them at once. Clicking a decision again clears it.
+- Line numbers on both sides, and a count of what was added and removed per file and in total.
+- Rejected hunks fade, so what is left to apply stands out.
+- Controlled or uncontrolled, with every decision reported to you.
+- The parser comes along as its own file, with no dependencies.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/patch-review
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="patch-review" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  src="src/registry/lib/parse-patch/parse-patch.ts"
+  title="lib/parse-patch.ts"
+/>
+
+<ComponentSource name="patch-review" title="components/patch-review.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { PatchReview } from "@/components/patch-review"
+```
+
+```tsx
+<PatchReview patch={diff} />
+```
+
+### Acting on decisions
+
+Decisions are keyed by hunk id, `file:hunk`, both counted from 0. `parsePatch` gives you the same ids, so you can collect the accepted hunks and apply them.
+
+```tsx
+import { parsePatch, type DiffHunk } from "@/lib/parse-patch"
+import { PatchReview, type Decisions } from "@/components/patch-review"
+
+function Review({
+  diff,
+  onApply,
+}: {
+  diff: string
+  onApply: (hunks: DiffHunk[]) => void
+}) {
+  const [decisions, setDecisions] = useState<Decisions>({})
+
+  const accepted = parsePatch(diff).flatMap((file) =>
+    file.hunks.filter((hunk) => decisions[hunk.id] === "accepted")
+  )
+
+  return (
+    <>
+      <PatchReview
+        patch={diff}
+        decisions={decisions}
+        onDecisionsChange={setDecisions}
+      />
+      <button onClick={() => onApply(accepted)}>
+        Apply {accepted.length} changes
+      </button>
+    </>
+  )
+}
+```
+
+## API reference
+
+### PatchReview
+
+Also accepts every prop of `div`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/patch-review/patch-review.tsx"
+  name="PatchReviewOptions"
+/>
+
+### parsePatch
+
+Takes the text of a diff and returns one entry per file.
+
+<AutoTypeTable
+  path="src/registry/lib/parse-patch/parse-patch.ts"
+  name="DiffFile"
+/>
+
+<AutoTypeTable
+  path="src/registry/lib/parse-patch/parse-patch.ts"
+  name="DiffHunk"
+/>
+
+## Accessibility
+
+- Each file is a labelled section, and each pair of buttons names the change it decides, such as "Accept change 2 in src/retry.ts".
+- Decisions are toggle buttons that say whether they are pressed.
+- Added and removed lines say so in words, not only with color and a sign.
+- The totals are announced when a decision changes them.
+- Long lines wrap instead of scrolling sideways.

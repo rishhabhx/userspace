@@ -1,0 +1,177 @@
+---
+title: Agent response
+description: How an agent reached its answer, step by step, as it happens.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="agent-response-demo" canReplay />
+
+<DocDependencies name="agent-response" />
+
+## Features
+
+- Thinking stays open while it streams, then folds to one line, such as "Thought for 2.8s", that opens again on click.
+- Searches of the web, of files or of any other source you name, with their results.
+- Tool calls with their input and output, shown as JSON when they are objects.
+- A generic step for everything else, such as a handoff or a file that was written.
+- Pending, running, done and failed states for every step.
+- Composable: you render the steps in the order your agent takes them.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/agent-response
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="agent-response" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="agent-response" title="components/agent-response.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import {
+  AgentAnswer,
+  AgentQuery,
+  AgentResponse,
+  AgentSearch,
+  AgentStep,
+  AgentSteps,
+  AgentThinking,
+  AgentToolCall,
+} from "@/components/agent-response"
+```
+
+```tsx
+<AgentResponse>
+  <AgentQuery>Why did the build fail?</AgentQuery>
+  <AgentSteps>
+    <AgentThinking status="done" duration={2400}>
+      The error mentions a missing module, so I should check the lockfile.
+    </AgentThinking>
+    <AgentSearch
+      source="files"
+      query="lockfile"
+      results={[{ title: "pnpm-lock.yaml", meta: "line 812" }]}
+    />
+    <AgentToolCall
+      name="run_build"
+      status="error"
+      input={{ filter: "web" }}
+      output="Cannot find module 'zod'"
+    />
+  </AgentSteps>
+  <AgentAnswer>The lockfile is out of date. Run pnpm install.</AgentAnswer>
+</AgentResponse>
+```
+
+### Your own sources
+
+`web` and `files` come with a label and an icon. Any other source works too: pass its name, and an icon and label if you like.
+
+```tsx
+<AgentSearch
+  source="the wiki"
+  icon={<BookIcon />}
+  query="on-call rotation"
+  results={[{ title: "On-call", href: "/wiki/on-call", meta: "updated May 2" }]}
+/>
+```
+
+### Other steps
+
+```tsx
+<AgentStep icon={<FilePenIcon />} title="Wrote src/retry.ts" meta="+12 −3">
+  <PatchPreview />
+</AgentStep>
+```
+
+### Streaming
+
+Every part reads its props on each render, so you can map your agent's events straight onto it. Keep thinking `running` while its text grows, and set it to `done` with a `duration` when it ends: it folds unless the reader has opened or closed it themselves.
+
+## API reference
+
+### AgentThinking
+
+Also accepts every prop of `li`, except `title`.
+
+<AutoTypeTable
+  path="src/registry/components/agent-response/agent-response.tsx"
+  name="AgentThinkingOptions"
+/>
+
+### AgentSearch
+
+<AutoTypeTable
+  path="src/registry/components/agent-response/agent-response.tsx"
+  name="AgentSearchOptions"
+/>
+
+### SearchResult
+
+<AutoTypeTable
+  path="src/registry/components/agent-response/agent-response.tsx"
+  name="SearchResult"
+/>
+
+### AgentToolCall
+
+<AutoTypeTable
+  path="src/registry/components/agent-response/agent-response.tsx"
+  name="AgentToolCallOptions"
+/>
+
+### AgentStep
+
+<AutoTypeTable
+  path="src/registry/components/agent-response/agent-response.tsx"
+  name="AgentStepOptions"
+/>
+
+`AgentResponse`, `AgentQuery`, `AgentSteps` and `AgentAnswer` accept the props of `section`, `div`, `ol` and `div`.
+
+## Accessibility
+
+- Steps are an ordered list, and each toggle says whether its details are expanded.
+- A failed step says so in words, not only with its icon and color.
+- Nothing is announced on its own, since a stream of steps would never stop talking. Announce the answer yourself when it is complete, for example with `role="status"`.
+- Spinners and the pulsing "Thinking" stop when the user prefers reduced motion.
+- Links in search results open in a new tab without access to the page that opened them.

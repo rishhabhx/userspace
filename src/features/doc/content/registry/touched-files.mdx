@@ -1,0 +1,109 @@
+---
+title: Touched files
+description: The files an agent read, edited, created and deleted, as a tree.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="touched-files-demo" />
+
+<DocDependencies name="touched-files" />
+
+## Features
+
+- Builds the tree from a flat list of paths, folders first.
+- Merges every action on the same file, such as read three times and then edited.
+- Joins folders that only hold another folder, as in `src/http`.
+- Filters by action, with the number of files for each.
+- Folds any folder.
+- Created files stand out, and deleted ones are struck through.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/touched-files
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="touched-files" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="touched-files" title="components/touched-files.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { TouchedFiles } from "@/components/touched-files"
+```
+
+```tsx
+<TouchedFiles
+  files={[
+    { path: "src/http/retry.ts", action: "read", count: 3 },
+    { path: "src/http/retry.ts", action: "edited" },
+    { path: "src/http/retry.test.ts", action: "created" },
+    { path: "src/http/backoff.ts", action: "deleted" },
+  ]}
+/>
+```
+
+Most agents report this through their tool calls: count `read_file` as read, a write to an existing path as edited, a new path as created, and a removal as deleted.
+
+## API reference
+
+### TouchedFiles
+
+Also accepts every prop of `div`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/touched-files/touched-files.tsx"
+  name="TouchedFilesOptions"
+/>
+
+### FileTouch
+
+<AutoTypeTable
+  path="src/registry/components/touched-files/touched-files.tsx"
+  name="FileTouch"
+/>
+
+## Accessibility
+
+- Folders are buttons that say whether they are expanded, and the tree is nested lists.
+- Actions are words, not only colors.
+- Filters are toggle buttons that say which one is pressed.
+- Folder arrows do not animate when the user prefers reduced motion.

@@ -1,0 +1,125 @@
+---
+title: Agent tree
+description: A lead agent and its subagents, with what each one is doing.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="agent-tree-demo" canReplay />
+
+<DocDependencies name="agent-tree" />
+
+## Features
+
+- The lead agent and every subagent it started, at any depth, joined by guide lines.
+- Queued, running, done, failed and cancelled, each with its own icon.
+- What a running agent is doing right now, under its task.
+- Time, tokens and anything else you want at the end of each row.
+- A count of agents by status at the top.
+- A server component; give it a new tree whenever your agents report.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/agent-tree
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="agent-tree" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="agent-tree" title="components/agent-tree.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { AgentTree } from "@/components/agent-tree"
+```
+
+```tsx
+<AgentTree
+  root={{
+    id: "lead",
+    name: "lead",
+    task: "Fix the flaky checkout test",
+    status: "running",
+    children: [
+      { id: "a", name: "find", status: "done", elapsed: 1800, tokens: 4300 },
+      {
+        id: "b",
+        name: "logs",
+        status: "running",
+        activity: "reading job checkout-e2e",
+      },
+      { id: "c", name: "fix", status: "queued" },
+    ],
+  }}
+/>
+```
+
+### Cost
+
+`meta` goes at the end of the row, after the time and tokens.
+
+```tsx
+{ id: "a", name: "find", status: "done", tokens: 4300, meta: "0.02 USD" }
+```
+
+## API reference
+
+### AgentTree
+
+Also accepts every prop of `div`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/agent-tree/agent-tree.tsx"
+  name="AgentTreeOptions"
+/>
+
+### AgentNode
+
+<AutoTypeTable
+  path="src/registry/components/agent-tree/agent-tree.tsx"
+  name="AgentNode"
+/>
+
+## Accessibility
+
+- Agents are nested lists, so the hierarchy is read out as it is drawn.
+- Each agent's status is read before its name, in words.
+- Guide lines and icons are hidden from assistive technology.
+- Spinners stop when the user prefers reduced motion.

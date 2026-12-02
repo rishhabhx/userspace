@@ -1,4 +1,4 @@
-import { GitMergeIcon } from "lucide-react"
+import { GitMergeIcon, GitPullRequestIcon } from "lucide-react"
 
 import { IconTile } from "@/components/ui/icon-tile"
 import { Tag } from "@/components/ui/tag"
@@ -39,7 +39,11 @@ export function OpenSource() {
               rel="noopener"
             >
               <IconTile className="mx-4">
-                <GitMergeIcon />
+                {item.state === "merged" ? (
+                  <GitMergeIcon />
+                ) : (
+                  <GitPullRequestIcon />
+                )}
               </IconTile>
               <div className="flex-1 border-l border-dashed border-line p-4">
                 <h3 className="mb-1 leading-snug font-medium text-balance">
@@ -47,6 +51,9 @@ export function OpenSource() {
                 </h3>
                 <p className="font-mono text-sm text-muted-foreground">
                   {item.repo}
+                  <span aria-hidden> · </span>
+                  <span className="sr-only">, </span>
+                  {item.state}
                 </p>
               </div>
             </a>
@@ -54,7 +61,7 @@ export function OpenSource() {
         />
       ) : (
         <p className="screen-line-bottom p-4 font-mono text-sm text-muted-foreground">
-          No merged contributions to list yet.
+          No contributions to list yet.
         </p>
       )}
 
