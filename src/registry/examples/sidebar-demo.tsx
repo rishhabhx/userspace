@@ -14,7 +14,6 @@ import {
 
 import {
   Sidebar,
-  SidebarCollapse,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -55,23 +54,10 @@ export default function SidebarDemo() {
   )
 
   return (
-    <SidebarProvider className="h-160 w-full max-w-3xl rounded-xl border bg-background">
+    <SidebarProvider className="h-152 w-full max-w-3xl rounded-xl border bg-background">
       <Sidebar label="Acme">
         <SidebarHeader>
-          <SidebarWorkspaceSwitcher
-            workspaces={workspaces}
-            value={workspace}
-            onValueChange={setWorkspace}
-            onCreate={() => {
-              const count = workspaces.length + 1
-              const id = `workspace-${count}`
-              setWorkspaces([
-                ...workspaces,
-                { id, name: `Workspace ${count}`, description: "Hobby" },
-              ])
-              setWorkspace(id)
-            }}
-          />
+          <SidebarTrigger />
         </SidebarHeader>
 
         <SidebarContent>
@@ -106,21 +92,20 @@ export default function SidebarDemo() {
         </SidebarContent>
 
         <SidebarFooter>
-          <SidebarCollapse />
-          <div className="flex h-10 items-center gap-2 overflow-hidden px-1 whitespace-nowrap">
-            <span
-              aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[0.625rem]"
-            >
-              AD
-            </span>
-            <div className="min-w-0 leading-tight transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-0 group-data-[state=expanded]/sidebar:delay-100 motion-reduce:transition-none">
-              <div className="truncate text-sm">Alex Doe</div>
-              <div className="truncate text-xs text-muted-foreground">
-                alex@example.com
-              </div>
-            </div>
-          </div>
+          <SidebarWorkspaceSwitcher
+            workspaces={workspaces}
+            value={workspace}
+            onValueChange={setWorkspace}
+            onCreate={() => {
+              const count = workspaces.length + 1
+              const id = `workspace-${count}`
+              setWorkspaces([
+                ...workspaces,
+                { id, name: `Workspace ${count}`, description: "Hobby" },
+              ])
+              setWorkspace(id)
+            }}
+          />
         </SidebarFooter>
       </Sidebar>
 

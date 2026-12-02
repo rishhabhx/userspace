@@ -5,9 +5,6 @@ import {
   CheckIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
-  PanelLeftCloseIcon,
-  PanelLeftIcon,
-  PanelLeftOpenIcon,
   PlusIcon,
   SearchIcon,
 } from "lucide-react"
@@ -30,7 +27,14 @@ const FADE =
 const ITEM =
   "group/item relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2 text-left whitespace-nowrap text-sidebar-foreground/70 outline-none transition-colors duration-150 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
-type Tip = { label: string; top: number; left: number }
+type TipOptions = {
+  /** Shown beside the label, such as the keyboard shortcut. */
+  shortcut?: string
+  /** Shows while expanded too, for buttons that have no visible label. */
+  always?: boolean
+}
+
+type Tip = TipOptions & { label: string; top: number; left: number }
 
 type SidebarContextValue = {
   /** Expanded on wide screens. */
@@ -46,7 +50,7 @@ type SidebarContextValue = {
   collapsed: boolean
   shortcut: string | false
   sidebarId: string
-  showTip: (label: string, element: HTMLElement) => void
+  showTip: (label: string, element: HTMLElement, options?: TipOptions) => void
   hideTip: () => void
 }
 
@@ -94,11 +98,19 @@ export function SidebarProvider({
 
   const open = openProp ?? ownOpen
 
-  const showTip = React.useCallback((label: string, element: HTMLElement) => {
-    clearTimeout(tipTimer.current)
-    const rect = element.getBoundingClientRect()
-    setTip({ label, top: rect.top + rect.height / 2, left: rect.right + 10 })
-  }, [])
+  const showTip = React.useCallback(
+    (label: string, element: HTMLElement, options?: TipOptions) => {
+      clearTimeout(tipTimer.current)
+      const rect = element.getBoundingClientRect()
+      setTip({
+        ...options,
+        label,
+        top: rect.top + rect.height / 2,
+        left: rect.right + 10,
+      })
+    },
+    []
+  )
 
   const hideTip = React.useCallback(() => {
     clearTimeout(tipTimer.current)
@@ -192,15 +204,20 @@ export function SidebarProvider({
         {children}
       </div>
 
-      {tip && collapsed && (
+      {tip && (collapsed || tip.always) && (
         // Fixed, so the scrolling list of items cannot clip it.
         <div
           aria-hidden
           data-slot="sidebar-tooltip"
-          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-md transition-[top,opacity,scale] duration-150 ease-out motion-reduce:transition-none starting:scale-95 starting:opacity-0"
+          className="pointer-events-none fixed z-50 flex -translate-y-1/2 items-center gap-2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-md transition-[top,opacity,scale] duration-150 ease-out motion-reduce:transition-none starting:scale-95 starting:opacity-0"
           style={{ top: tip.top, left: tip.left }}
         >
           {tip.label}
+          {tip.shortcut && (
+            <kbd className="rounded bg-background/20 px-1 font-sans text-[0.6875rem]">
+              {tip.shortcut}
+            </kbd>
+          )}
         </div>
       )}
     </SidebarContext.Provider>
@@ -311,7 +328,7 @@ export function Sidebar({
           }
         }}
       >
-        {children}
+        <InsideContext.Provider value={true}>{children}</InsideContext.Provider>
       </nav>
     </>
   )
@@ -329,6 +346,9 @@ export function SidebarHeader({
     />
   )
 }
+
+/** True inside `Sidebar`, where the trigger takes the sidebar's colors. */
+const InsideContext = React.createContext(false)
 
 /** True inside `SidebarContent`, where the sliding highlight shows hover. */
 const ContentContext = React.createContext(false)
@@ -689,6 +709,7 @@ export function SidebarWorkspaceSwitcher({
     defaultValue ?? workspaces[0]?.id
   )
   const [open, setOpen] = React.useState(false)
+  const [upward, setUpward] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [highlighted, setHighlighted] = React.useState(0)
   const root = React.useRef<HTMLDivElement>(null)
@@ -703,6 +724,12 @@ export function SidebarWorkspaceSwitcher({
   const active = Math.min(highlighted, results.length - 1)
 
   const openMenu = () => {
+    // In the lower half, such as the footer, the menu opens upward.
+    const box = trigger.current?.getBoundingClientRect()
+    const frame = trigger.current
+      ?.closest("[data-slot=sidebar]")
+      ?.getBoundingClientRect()
+    setUpward(!!box && !!frame && box.top - frame.top > frame.height / 2)
     setQuery("")
     setHighlighted(
       Math.max(
@@ -801,8 +828,16 @@ export function SidebarWorkspaceSwitcher({
         className={cn(
           "absolute z-50 flex flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg duration-150 ease-out motion-reduce:transition-none",
           collapsed
-            ? "top-0 left-full ml-3 w-60 origin-top-left"
-            : "inset-x-0 top-full mt-1 origin-top",
+            ? cn(
+                "left-full ml-3 w-60",
+                upward ? "bottom-0 origin-bottom-left" : "top-0 origin-top-left"
+              )
+            : cn(
+                "inset-x-0",
+                upward
+                  ? "bottom-full mb-1 origin-bottom"
+                  : "top-full mt-1 origin-top"
+              ),
           // Visibility waits for the fade on the way out and none on the way in.
           open
             ? "visible scale-100 opacity-100 transition-[opacity,scale]"
@@ -927,8 +962,11 @@ function WorkspaceAvatar({ workspace }: { workspace?: Workspace }) {
   )
 }
 
-/** The collapse button that lives in the sidebar itself, usually the footer. */
-export function SidebarCollapse({
+/**
+ * Opens and closes the sidebar. Put it in the sidebar's header to fold it in
+ * place, and in the page header for phones, where the sidebar is a drawer.
+ */
+export function SidebarTrigger({
   className,
   onClick,
   onPointerEnter,
@@ -937,23 +975,46 @@ export function SidebarCollapse({
   onBlur,
   ...props
 }: React.ComponentProps<"button">) {
-  const { collapsed, isMobile, toggle, sidebarId, shortcut, showTip, hideTip } =
-    useSidebar()
+  const {
+    open,
+    openMobile,
+    isMobile,
+    collapsed,
+    toggle,
+    sidebarId,
+    shortcut,
+    showTip,
+    hideTip,
+  } = useSidebar()
+  const inside = React.useContext(InsideContext)
   const isMac = useIsMac()
+  const expanded = isMobile ? openMobile : open
 
-  const label = isMobile ? "Close" : collapsed ? "Expand" : "Collapse"
+  // The button has no visible label, so a tip names it on wide screens.
   const show = (element: HTMLElement) => {
-    if (collapsed) showTip(label, element)
+    if (isMobile) return
+    showTip(collapsed ? "Expand" : "Collapse", element, {
+      always: true,
+      shortcut: shortcut ? shortcutLabel(shortcut, isMac) : undefined,
+    })
   }
 
   return (
     <button
       type="button"
-      data-slot="sidebar-collapse"
-      data-sidebar-item=""
+      data-slot="sidebar-trigger"
+      data-sidebar-item={inside ? "" : undefined}
+      aria-label="Toggle sidebar"
       aria-controls={sidebarId}
+      aria-expanded={expanded}
       aria-keyshortcuts={shortcut ? keyShortcuts(shortcut) : undefined}
-      className={cn(ITEM, "h-8 hover:bg-sidebar-accent", className)}
+      className={cn(
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-md transition-colors duration-150 outline-none focus-visible:ring-2 [&_svg]:size-4",
+        inside
+          ? "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring focus-visible:ring-inset"
+          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50",
+        className
+      )}
       {...props}
       onClick={(event) => {
         onClick?.(event)
@@ -976,56 +1037,40 @@ export function SidebarCollapse({
         hideTip()
       }}
     >
-      {collapsed ? (
-        <PanelLeftOpenIcon aria-hidden />
-      ) : (
-        <PanelLeftCloseIcon aria-hidden />
-      )}
-      <span className={cn("min-w-0 flex-1 truncate", FADE)}>{label}</span>
-      {shortcut && !isMobile && (
-        <kbd
-          aria-hidden
-          className={cn(
-            "ml-auto shrink-0 rounded border border-sidebar-border px-1 font-sans text-[0.6875rem] text-muted-foreground",
-            FADE
-          )}
-        >
-          {shortcutLabel(shortcut, isMac)}
-        </kbd>
-      )}
+      <SidebarToggleIcon open={expanded} />
     </button>
   )
 }
 
-/** A toggle for outside the sidebar, such as the page header on phones. */
-export function SidebarTrigger({
-  className,
-  onClick,
-  ...props
-}: React.ComponentProps<"button">) {
-  const { open, openMobile, isMobile, toggle, sidebarId, shortcut } =
-    useSidebar()
-
+/** A frame with a panel that widens when the sidebar opens and narrows when it closes. */
+function SidebarToggleIcon({ open }: { open: boolean }) {
   return (
-    <button
-      type="button"
-      data-slot="sidebar-trigger"
-      aria-label="Toggle sidebar"
-      aria-controls={sidebarId}
-      aria-expanded={isMobile ? openMobile : open}
-      aria-keyshortcuts={shortcut ? keyShortcuts(shortcut) : undefined}
-      className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4",
-        className
-      )}
-      {...props}
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) toggle()
-      }}
-    >
-      <PanelLeftIcon aria-hidden />
-    </button>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none">
+      <rect
+        x="2"
+        y="3"
+        width="20"
+        height="18"
+        rx="4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* The widths are px on purpose: viewBox units, not spacing-scale values. */}
+      <rect
+        x="5"
+        y="6"
+        rx="1"
+        height="12"
+        fill="currentColor"
+        className={cn(
+          "w-(--fill-width) transition-[width] duration-300 motion-reduce:transition-none",
+          EASE,
+          open ? "[--fill-width:6px]" : "[--fill-width:2px]"
+        )}
+      />
+    </svg>
   )
 }
 

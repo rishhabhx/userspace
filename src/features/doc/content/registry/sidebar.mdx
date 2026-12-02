@@ -14,10 +14,10 @@ tags: [layout]
 ## Features
 
 - Floats clear of the page edges with rounded corners, or docks to the edge.
-- A workspace switcher with search, a check on the current workspace and an optional create button.
-- Folds to a rail of icons with its own collapse button, and each label in a tooltip that glides from item to item.
+- A workspace switcher with search, a check on the current workspace and an optional create button. It opens upward when it sits at the bottom.
+- Folds to a rail of icons from a single toggle at the top, whose icon shows the panel opening and closing. Each label shows in a tooltip that glides from item to item.
 - Opens as a drawer on phones, closes on Escape, a tap outside or a choice, and gives focus back to the button that opened it.
-- Toggles with Cmd+B or Ctrl+B, or a key of your choice; the collapse button shows the right one for the keyboard.
+- Toggles with Cmd+B or Ctrl+B, or a key of your choice; the toggle's tooltip shows the right one for the keyboard.
 - A highlight that slides under the pointer, submenus that open to their natural height, and text that fades as the width eases.
 - Groups, nested submenus, badges and the current page.
 - Arrow keys, Home and End move between items.
@@ -73,7 +73,6 @@ If the namespace is not configured in your `components.json` yet, see [Installin
 ```tsx
 import {
   Sidebar,
-  SidebarCollapse,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -91,14 +90,7 @@ import {
 <SidebarProvider className="h-svh">
   <Sidebar>
     <SidebarHeader>
-      <SidebarWorkspaceSwitcher
-        workspaces={[
-          { id: "acme", name: "Acme", description: "Pro" },
-          { id: "personal", name: "Personal", description: "Hobby" },
-        ]}
-        value={workspace}
-        onValueChange={setWorkspace}
-      />
+      <SidebarTrigger />
     </SidebarHeader>
     <SidebarContent>
       <SidebarGroup label="Platform">
@@ -115,7 +107,14 @@ import {
       </SidebarGroup>
     </SidebarContent>
     <SidebarFooter>
-      <SidebarCollapse />
+      <SidebarWorkspaceSwitcher
+        workspaces={[
+          { id: "acme", name: "Acme", description: "Pro" },
+          { id: "personal", name: "Personal", description: "Hobby" },
+        ]}
+        value={workspace}
+        onValueChange={setWorkspace}
+      />
     </SidebarFooter>
   </Sidebar>
   <SidebarInset>
@@ -129,7 +128,7 @@ import {
 
 The provider needs a height, such as `h-svh` for a whole page. The sidebar and `SidebarInset` each scroll on their own.
 
-`SidebarCollapse` folds the sidebar from inside it. On phones the sidebar is a hidden drawer, so keep a `SidebarTrigger` in the page header to open it; `md:hidden` shows it only there.
+`SidebarTrigger` works in both places. In the sidebar's header it folds the sidebar in place. On phones the sidebar is a hidden drawer, so keep a second one in the page header to open it; `md:hidden` shows it only there.
 
 For a sidebar flush with the edge, pass `variant="docked"`.
 
@@ -261,9 +260,9 @@ Also accepts the props of the element it renders: `a` with `href`, your link wit
   name="SidebarGroupOptions"
 />
 
-### SidebarCollapse and SidebarTrigger
+### SidebarTrigger
 
-Both accept every prop of `button`. `SidebarCollapse` belongs inside the sidebar and shows its label and shortcut; `SidebarTrigger` is an icon button for outside it.
+Accepts every prop of `button`. On wide screens its tooltip says whether it will collapse or expand, with the shortcut.
 
 ### useSidebar
 
@@ -273,7 +272,7 @@ Returns `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `collapsed
 
 - The sidebar is a labelled `nav`, and the current page is marked with `aria-current="page"`.
 - Folded, labels stay in the document for assistive technology; the tooltips are only visual.
-- The trigger says whether the sidebar is expanded, which element it controls, and its shortcut. The collapse button names what it will do: collapse, expand or close.
+- The trigger says whether the sidebar is expanded, which element it controls, and its shortcut. Its tooltip is only visual.
 - The workspace switcher opens a dialog with a search box. Arrow keys move through the matching workspaces, Enter switches, and Escape closes it and returns focus to the switcher.
 - The closed drawer is inert, so its items cannot be reached with Tab.
 - Submenus say whether they are expanded. Clicking one while folded expands the sidebar to show it.
