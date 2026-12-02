@@ -20,19 +20,6 @@ export const Index: Record<string, any> = {
     categories: ["graphics"],
     meta: undefined,
   },
-  "reading-time": {
-    name: "reading-time",
-    description: "Minutes to read a Markdown or MDX document, without counting code.",
-    type: "registry:lib",
-    files: [{
-      path: "src/registry/lib/reading-time/reading-time.ts",
-      type: "registry:lib",
-      target: "@lib/reading-time.ts",
-    }],
-    component: null,
-    categories: ["content"],
-    meta: undefined,
-  },
   "ansi-output": {
     name: "ansi-output",
     description: "Terminal output with its colors, links and redrawn lines, as it arrives.",
@@ -124,19 +111,6 @@ export const Index: Record<string, any> = {
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["graphics"],
-    meta: undefined,
-  },
-  "gitattributes": {
-    name: "gitattributes",
-    description: "Keeps line endings consistent across Windows, macOS and Linux.",
-    type: "registry:item",
-    files: [{
-      path: "src/registry/items/gitattributes/gitattributes.txt",
-      type: "registry:file",
-      target: "~/.gitattributes",
-    }],
-    component: null,
-    categories: ["config"],
     meta: undefined,
   },
   "terminal-demo": {

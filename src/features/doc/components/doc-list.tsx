@@ -4,7 +4,7 @@ import { format } from "date-fns"
 
 import type { SectionId } from "@/config/sections"
 import { docHref } from "@/config/sections"
-import { getReadingTime } from "@/registry/lib/reading-time"
+import { getReadingTime } from "@/lib/reading-time"
 import type { Doc } from "@/features/doc/types/document"
 
 import { StatusBadge } from "./status-badge"

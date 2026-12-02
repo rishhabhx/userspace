@@ -21,23 +21,6 @@
       "author": "Rishabh Prashar"
     },
     {
-      "name": "reading-time",
-      "title": "Reading time",
-      "description": "Minutes to read a Markdown or MDX document, without counting code.",
-      "files": [
-        {
-          "path": "src/registry/lib/reading-time/reading-time.ts",
-          "type": "registry:lib",
-          "target": "@lib/reading-time.ts"
-        }
-      ],
-      "categories": [
-        "content"
-      ],
-      "type": "registry:lib",
-      "author": "Rishabh Prashar"
-    },
-    {
       "name": "ansi-output",
       "title": "ANSI output",
       "description": "Terminal output with its colors, links and redrawn lines, as it arrives.",
@@ -144,23 +127,6 @@
         "graphics"
       ],
       "type": "registry:component",
-      "author": "Rishabh Prashar"
-    },
-    {
-      "name": "gitattributes",
-      "title": "Git attributes",
-      "description": "Keeps line endings consistent across Windows, macOS and Linux.",
-      "files": [
-        {
-          "path": "src/registry/items/gitattributes/gitattributes.txt",
-          "type": "registry:file",
-          "target": "~/.gitattributes"
-        }
-      ],
-      "categories": [
-        "config"
-      ],
-      "type": "registry:item",
       "author": "Rishabh Prashar"
     }
   ]

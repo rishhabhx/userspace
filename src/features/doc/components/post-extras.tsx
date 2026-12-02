@@ -1,8 +1,8 @@
 import Link from "next/link"
 
 import { docHref } from "@/config/sections"
+import { getReadingTime } from "@/lib/reading-time"
 import { Tag } from "@/components/ui/tag"
-import { getReadingTime } from "@/registry/lib/reading-time"
 import { getDocs } from "@/features/doc/data/documents"
 import { getRelatedDocs, getSeries } from "@/features/doc/lib/related"
 import type { Doc } from "@/features/doc/types/document"
