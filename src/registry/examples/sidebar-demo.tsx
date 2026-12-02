@@ -12,8 +12,11 @@ import {
   UsersIcon,
 } from "lucide-react"
 
+import { BRAND } from "@/config/site"
+import { BrandMark } from "@/components/brand/mark"
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -55,8 +58,10 @@ export default function SidebarDemo() {
 
   return (
     <SidebarProvider className="h-152 w-full max-w-3xl rounded-xl border bg-background">
-      <Sidebar label="Acme">
+      <Sidebar label={BRAND.name}>
         <SidebarHeader>
+          {/* Our own mark for now; swap in the product's logo. */}
+          <SidebarBrand logo={<BrandMark />} name={BRAND.name} />
           <SidebarTrigger />
         </SidebarHeader>
 

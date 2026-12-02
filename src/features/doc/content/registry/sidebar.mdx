@@ -15,7 +15,8 @@ tags: [layout]
 
 - Floats clear of the page edges with rounded corners, or docks to the edge.
 - A workspace switcher with search, a check on the current workspace and an optional create button. It opens upward when it sits at the bottom.
-- Folds to a rail of icons from a single toggle at the top, whose icon shows the panel opening and closing. Each label shows in a tooltip that glides from item to item.
+- Your logo and name on the left of the header, the toggle on the right. Folded to a rail, only the logo stays, and pointing at it swaps in the toggle in the same spot.
+- The toggle's icon shows the panel opening and closing. In the rail, each label shows in a tooltip that glides from item to item.
 - Opens as a drawer on phones, closes on Escape, a tap outside or a choice, and gives focus back to the button that opened it.
 - Toggles with Cmd+B or Ctrl+B, or a key of your choice; the toggle's tooltip shows the right one for the keyboard.
 - A highlight that slides under the pointer, submenus that open to their natural height, and text that fades as the width eases.
@@ -73,6 +74,7 @@ If the namespace is not configured in your `components.json` yet, see [Installin
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -90,6 +92,7 @@ import {
 <SidebarProvider className="h-svh">
   <Sidebar>
     <SidebarHeader>
+      <SidebarBrand logo={<Logo />} name="Acme" href="/" />
       <SidebarTrigger />
     </SidebarHeader>
     <SidebarContent>
@@ -128,7 +131,7 @@ import {
 
 The provider needs a height, such as `h-svh` for a whole page. The sidebar and `SidebarInset` each scroll on their own.
 
-`SidebarTrigger` works in both places. In the sidebar's header it folds the sidebar in place. On phones the sidebar is a hidden drawer, so keep a second one in the page header to open it; `md:hidden` shows it only there.
+`SidebarHeader` is a row. `SidebarTrigger` works in both places. In the sidebar's header, beside `SidebarBrand`, it folds the sidebar in place. On phones the sidebar is a hidden drawer, so keep a second one in the page header to open it; `md:hidden` shows it only there.
 
 For a sidebar flush with the edge, pass `variant="docked"`.
 
@@ -221,6 +224,13 @@ Also accepts every prop of `nav`.
 <AutoTypeTable
   path="src/registry/components/sidebar/sidebar.tsx"
   name="SidebarOptions"
+/>
+
+### SidebarBrand
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarBrandOptions"
 />
 
 ### SidebarWorkspaceSwitcher

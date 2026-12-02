@@ -334,17 +334,86 @@ export function Sidebar({
   )
 }
 
+/** True inside `SidebarHeader`, where the trigger can share the brand's spot. */
+const HeaderContext = React.createContext(false)
+
+/** A row at the top, usually `SidebarBrand` and `SidebarTrigger`. */
 export function SidebarHeader({
   className,
+  children,
   ...props
 }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sidebar-header"
-      className={cn("flex shrink-0 flex-col gap-2 p-2", className)}
+      className={cn("group/header flex shrink-0 items-center p-2", className)}
       {...props}
-    />
+    >
+      <HeaderContext.Provider value={true}>{children}</HeaderContext.Provider>
+    </div>
   )
+}
+
+export type SidebarBrandOptions = {
+  /** A mark that reads at a small size; it stays while collapsed. */
+  logo: React.ReactNode
+  /** The name beside the logo. */
+  name?: React.ReactNode
+  href?: string
+  /** Your router's link in place of an `a`, such as `<Link href="/" />`. */
+  render?: React.ReactElement<Record<string, unknown>>
+  className?: string
+}
+
+/**
+ * The logo and name. Collapsed, only the logo shows, and pointing at it swaps
+ * in the trigger beside it, so one spot does both jobs.
+ */
+export function SidebarBrand({
+  logo,
+  name,
+  href,
+  render,
+  className,
+}: SidebarBrandOptions) {
+  const brandProps: Record<string, unknown> = {
+    "data-slot": "sidebar-brand",
+    "data-sidebar-item": href || render ? "" : undefined,
+    className: cn(
+      "flex h-8 min-w-8 flex-1 items-center gap-2 overflow-hidden rounded-md whitespace-nowrap text-sidebar-foreground transition-opacity duration-150 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset motion-reduce:transition-none",
+      "group-data-[state=collapsed]/sidebar:group-hover/header:opacity-0 group-data-[state=collapsed]/sidebar:group-has-[[data-slot=sidebar-trigger]:focus-visible]/header:opacity-0",
+      className,
+      render?.props.className as string | undefined
+    ),
+  }
+
+  const content = (
+    <>
+      <span
+        aria-hidden={name ? true : undefined}
+        className="flex size-8 shrink-0 items-center justify-center [&>svg]:size-5"
+      >
+        {logo}
+      </span>
+      {name && (
+        <span className={cn("min-w-0 truncate font-medium", FADE)}>{name}</span>
+      )}
+    </>
+  )
+
+  if (render) {
+    return React.cloneElement(render, brandProps, content)
+  }
+
+  if (href) {
+    return (
+      <a href={href} {...brandProps}>
+        {content}
+      </a>
+    )
+  }
+
+  return <div {...brandProps}>{content}</div>
 }
 
 /** True inside `Sidebar`, where the trigger takes the sidebar's colors. */
@@ -987,6 +1056,7 @@ export function SidebarTrigger({
     hideTip,
   } = useSidebar()
   const inside = React.useContext(InsideContext)
+  const inHeader = React.useContext(HeaderContext)
   const isMac = useIsMac()
   const expanded = isMobile ? openMobile : open
 
@@ -1013,6 +1083,10 @@ export function SidebarTrigger({
         inside
           ? "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring focus-visible:ring-inset"
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50",
+        // Collapsed beside a brand, it slides over the logo and shows on hover or focus.
+        inHeader &&
+          "relative z-10 transition-[margin,opacity,color,background-color] duration-200 group-hover/header:opacity-100! group-has-data-[slot=sidebar-brand]/header:group-data-[state=collapsed]/sidebar:-ml-8 group-has-data-[slot=sidebar-brand]/header:group-data-[state=collapsed]/sidebar:opacity-0 focus-visible:opacity-100! motion-reduce:transition-none",
+        inHeader && EASE,
         className
       )}
       {...props}
