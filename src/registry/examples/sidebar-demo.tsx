@@ -14,6 +14,7 @@ import {
 
 import {
   Sidebar,
+  SidebarCollapse,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -23,12 +24,24 @@ import {
   SidebarProvider,
   SidebarSubmenu,
   SidebarTrigger,
+  SidebarWorkspaceSwitcher,
+  type Workspace,
 } from "@/registry/components/sidebar"
 
 const PROJECTS = ["Web", "API", "Docs"]
 
+const WORKSPACES: Workspace[] = [
+  { id: "acme", name: "Acme", description: "Pro" },
+  { id: "initech", name: "Initech", description: "Team" },
+  { id: "personal", name: "Personal", description: "Hobby" },
+]
+
 export default function SidebarDemo() {
   const [page, setPage] = useState("Home")
+  const [workspaces, setWorkspaces] = useState(WORKSPACES)
+  const [workspace, setWorkspace] = useState("acme")
+
+  const current = workspaces.find((each) => each.id === workspace)
 
   const item = (name: string, icon: React.ReactNode, badge?: number) => (
     <SidebarItem
@@ -42,23 +55,23 @@ export default function SidebarDemo() {
   )
 
   return (
-    <SidebarProvider className="h-144 w-full max-w-3xl rounded-lg border">
+    <SidebarProvider className="h-160 w-full max-w-3xl rounded-xl border bg-background">
       <Sidebar label="Acme">
         <SidebarHeader>
-          <div className="flex h-10 items-center gap-2 px-1">
-            <span
-              aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground font-mono text-xs text-background"
-            >
-              A
-            </span>
-            <div className="min-w-0 leading-tight group-data-[state=collapsed]/sidebar:hidden">
-              <div className="truncate font-medium">Acme</div>
-              <div className="truncate text-xs text-muted-foreground">
-                Pro plan
-              </div>
-            </div>
-          </div>
+          <SidebarWorkspaceSwitcher
+            workspaces={workspaces}
+            value={workspace}
+            onValueChange={setWorkspace}
+            onCreate={() => {
+              const count = workspaces.length + 1
+              const id = `workspace-${count}`
+              setWorkspaces([
+                ...workspaces,
+                { id, name: `Workspace ${count}`, description: "Hobby" },
+              ])
+              setWorkspace(id)
+            }}
+          />
         </SidebarHeader>
 
         <SidebarContent>
@@ -93,14 +106,15 @@ export default function SidebarDemo() {
         </SidebarContent>
 
         <SidebarFooter>
-          <div className="flex h-10 items-center gap-2 px-1">
+          <SidebarCollapse />
+          <div className="flex h-10 items-center gap-2 overflow-hidden px-1 whitespace-nowrap">
             <span
               aria-hidden
               className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[0.625rem]"
             >
               AD
             </span>
-            <div className="min-w-0 leading-tight group-data-[state=collapsed]/sidebar:hidden">
+            <div className="min-w-0 leading-tight transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-0 group-data-[state=expanded]/sidebar:delay-100 motion-reduce:transition-none">
               <div className="truncate text-sm">Alex Doe</div>
               <div className="truncate text-xs text-muted-foreground">
                 alex@example.com
@@ -111,21 +125,17 @@ export default function SidebarDemo() {
       </Sidebar>
 
       <SidebarInset>
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
-          <SidebarTrigger />
-          <span aria-hidden className="h-4 w-px bg-border" />
+        <header className="flex h-14 shrink-0 items-center gap-2 px-4 max-md:px-2">
+          <SidebarTrigger className="md:hidden" />
           <p className="m-0 truncate text-sm">
             <span className="text-muted-foreground">
-              {PROJECTS.includes(page) ? "Projects" : "Acme"} /{" "}
+              {current?.name} / {PROJECTS.includes(page) ? "Projects / " : ""}
             </span>
             {page}
           </p>
-          <kbd className="ml-auto hidden rounded border px-1.5 font-mono text-xs text-muted-foreground sm:block">
-            ⌘B
-          </kbd>
         </header>
 
-        <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex flex-1 flex-col gap-3 px-4 pb-4 max-md:px-2">
           <div className="grid grid-cols-3 gap-3">
             <div className="h-20 rounded-lg bg-muted/60" />
             <div className="h-20 rounded-lg bg-muted/60" />

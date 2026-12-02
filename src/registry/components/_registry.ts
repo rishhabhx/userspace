@@ -106,7 +106,7 @@ export const components: Registry["items"] = [
     type: "registry:component",
     title: "Sidebar",
     description:
-      "App navigation that folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
+      "Floating app navigation with a workspace switcher. Folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
     dependencies: ["lucide-react"],
     files: [
       {

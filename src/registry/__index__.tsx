@@ -128,7 +128,7 @@ export const Index: Record<string, any> = {
   },
   "sidebar": {
     name: "sidebar",
-    description: "App navigation that folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
+    description: "Floating app navigation with a workspace switcher. Folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
     type: "registry:component",
     files: [{
       path: "src/registry/components/sidebar/sidebar.tsx",

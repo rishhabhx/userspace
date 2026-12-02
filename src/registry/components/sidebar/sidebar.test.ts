@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { isShortcut, nextIndex } from "./sidebar"
+import {
+  filterWorkspaces,
+  isShortcut,
+  nextIndex,
+  shortcutLabel,
+} from "./sidebar"
 
 const key = (init: Partial<KeyboardEvent> & { key: string }) => ({
   metaKey: false,
@@ -58,5 +63,36 @@ describe("nextIndex", () => {
   it("ignores other keys and empty lists", () => {
     expect(nextIndex(0, 3, "Enter")).toBeNull()
     expect(nextIndex(-1, 0, "ArrowDown")).toBeNull()
+  })
+})
+
+describe("filterWorkspaces", () => {
+  const workspaces = [
+    { id: "acme", name: "Acme", description: "Pro" },
+    { id: "initech", name: "Initech", description: "Team" },
+  ]
+
+  it("returns everything for an empty query", () => {
+    expect(filterWorkspaces(workspaces, "  ")).toBe(workspaces)
+  })
+
+  it("matches the name or the description, ignoring case", () => {
+    expect(filterWorkspaces(workspaces, "ACM").map((w) => w.id)).toEqual([
+      "acme",
+    ])
+    expect(filterWorkspaces(workspaces, "team").map((w) => w.id)).toEqual([
+      "initech",
+    ])
+  })
+
+  it("returns nothing when nothing matches", () => {
+    expect(filterWorkspaces(workspaces, "globex")).toEqual([])
+  })
+})
+
+describe("shortcutLabel", () => {
+  it("reads the way each keyboard does", () => {
+    expect(shortcutLabel("b", true)).toBe("⌘B")
+    expect(shortcutLabel("b", false)).toBe("Ctrl B")
   })
 })

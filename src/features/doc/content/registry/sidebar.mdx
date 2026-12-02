@@ -1,6 +1,6 @@
 ---
 title: Sidebar
-description: App navigation that folds to icons, opens as a drawer on phones and toggles with Cmd+B.
+description: Floating app navigation with a workspace switcher. Folds to icons, opens as a drawer on phones and toggles with Cmd+B.
 createdAt: 2026-12-02
 updatedAt: 2026-12-02
 new: true
@@ -13,9 +13,12 @@ tags: [layout]
 
 ## Features
 
-- Folds to a rail of icons on wide screens, with each label in a tooltip.
+- Floats clear of the page edges with rounded corners, or docks to the edge.
+- A workspace switcher with search, a check on the current workspace and an optional create button.
+- Folds to a rail of icons with its own collapse button, and each label in a tooltip that glides from item to item.
 - Opens as a drawer on phones, closes on Escape, a tap outside or a choice, and gives focus back to the button that opened it.
-- Toggles with Cmd+B or Ctrl+B, or a key of your choice.
+- Toggles with Cmd+B or Ctrl+B, or a key of your choice; the collapse button shows the right one for the keyboard.
+- A highlight that slides under the pointer, submenus that open to their natural height, and text that fades as the width eases.
 - Groups, nested submenus, badges and the current page.
 - Arrow keys, Home and End move between items.
 - Works with any router: pass your link component through `render`.
@@ -70,6 +73,7 @@ If the namespace is not configured in your `components.json` yet, see [Installin
 ```tsx
 import {
   Sidebar,
+  SidebarCollapse,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -79,13 +83,23 @@ import {
   SidebarProvider,
   SidebarSubmenu,
   SidebarTrigger,
+  SidebarWorkspaceSwitcher,
 } from "@/components/sidebar"
 ```
 
 ```tsx
 <SidebarProvider className="h-svh">
   <Sidebar>
-    <SidebarHeader>Acme</SidebarHeader>
+    <SidebarHeader>
+      <SidebarWorkspaceSwitcher
+        workspaces={[
+          { id: "acme", name: "Acme", description: "Pro" },
+          { id: "personal", name: "Personal", description: "Hobby" },
+        ]}
+        value={workspace}
+        onValueChange={setWorkspace}
+      />
+    </SidebarHeader>
     <SidebarContent>
       <SidebarGroup label="Platform">
         <SidebarItem icon={<HouseIcon />} href="/" active>
@@ -100,11 +114,13 @@ import {
         </SidebarSubmenu>
       </SidebarGroup>
     </SidebarContent>
-    <SidebarFooter>Signed in as Alex</SidebarFooter>
+    <SidebarFooter>
+      <SidebarCollapse />
+    </SidebarFooter>
   </Sidebar>
   <SidebarInset>
     <header>
-      <SidebarTrigger />
+      <SidebarTrigger className="md:hidden" />
     </header>
     <main>{children}</main>
   </SidebarInset>
@@ -112,6 +128,10 @@ import {
 ```
 
 The provider needs a height, such as `h-svh` for a whole page. The sidebar and `SidebarInset` each scroll on their own.
+
+`SidebarCollapse` folds the sidebar from inside it. On phones the sidebar is a hidden drawer, so keep a `SidebarTrigger` in the page header to open it; `md:hidden` shows it only there.
+
+For a sidebar flush with the edge, pass `variant="docked"`.
 
 ### With Next.js
 
@@ -163,12 +183,17 @@ export default async function Layout({ children }: LayoutProps<"/">) {
 >
 ```
 
-### Folded headers and footers
+### Your own header and footer content
 
-The sidebar carries `data-state="collapsed"` while folded. Hide text in your own header and footer with the `group/sidebar` variant:
+The sidebar carries `data-state="collapsed"` while folded. Fade your own text with it, the way the items do, and clip it so it does not spill while the width eases:
 
 ```tsx
-<span className="group-data-[state=collapsed]/sidebar:hidden">Acme</span>
+<div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
+  <Avatar />
+  <span className="transition-opacity group-data-[state=collapsed]/sidebar:opacity-0">
+    Alex Doe
+  </span>
+</div>
 ```
 
 ### Width
@@ -188,6 +213,29 @@ Also accepts every prop of `div`.
 <AutoTypeTable
   path="src/registry/components/sidebar/sidebar.tsx"
   name="SidebarProviderOptions"
+/>
+
+### Sidebar
+
+Also accepts every prop of `nav`.
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarOptions"
+/>
+
+### SidebarWorkspaceSwitcher
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarWorkspaceSwitcherOptions"
+/>
+
+Each workspace:
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="Workspace"
 />
 
 ### SidebarItem
@@ -213,6 +261,10 @@ Also accepts the props of the element it renders: `a` with `href`, your link wit
   name="SidebarGroupOptions"
 />
 
+### SidebarCollapse and SidebarTrigger
+
+Both accept every prop of `button`. `SidebarCollapse` belongs inside the sidebar and shows its label and shortcut; `SidebarTrigger` is an icon button for outside it.
+
 ### useSidebar
 
 Returns `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `collapsed` and `toggle`, for building your own controls.
@@ -221,7 +273,8 @@ Returns `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `collapsed
 
 - The sidebar is a labelled `nav`, and the current page is marked with `aria-current="page"`.
 - Folded, labels stay in the document for assistive technology; the tooltips are only visual.
-- The trigger says whether the sidebar is expanded, which element it controls, and its shortcut.
+- The trigger says whether the sidebar is expanded, which element it controls, and its shortcut. The collapse button names what it will do: collapse, expand or close.
+- The workspace switcher opens a dialog with a search box. Arrow keys move through the matching workspaces, Enter switches, and Escape closes it and returns focus to the switcher.
 - The closed drawer is inert, so its items cannot be reached with Tab.
 - Submenus say whether they are expanded. Clicking one while folded expands the sidebar to show it.
-- Folding and the drawer do not animate when the user prefers reduced motion.
+- Folding, the drawer, submenus and the hover highlight do not animate when the user prefers reduced motion.

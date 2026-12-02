@@ -1,12 +1,34 @@
 "use client"
 
 import * as React from "react"
-import { ChevronRightIcon, PanelLeftIcon } from "lucide-react"
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+  PanelLeftCloseIcon,
+  PanelLeftIcon,
+  PanelLeftOpenIcon,
+  PlusIcon,
+  SearchIcon,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 /** Below this width the sidebar becomes a drawer. */
 const MOBILE_QUERY = "(max-width: 767px)"
+
+/** One curve for the width, the drawer and the submenus, so they move as one. */
+const EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]"
+
+/**
+ * Text that fades as the sidebar folds. Coming back it waits a moment, so it
+ * appears once there is room for it rather than squeezed.
+ */
+const FADE =
+  "transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-0 group-data-[state=expanded]/sidebar:delay-100 motion-reduce:transition-none"
+
+const ITEM =
+  "group/item relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2 text-left whitespace-nowrap text-sidebar-foreground/70 outline-none transition-colors duration-150 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 type Tip = { label: string; top: number; left: number }
 
@@ -22,6 +44,7 @@ type SidebarContextValue = {
   toggle: () => void
   /** True when only the icons show. */
   collapsed: boolean
+  shortcut: string | false
   sidebarId: string
   showTip: (label: string, element: HTMLElement) => void
   hideTip: () => void
@@ -65,15 +88,34 @@ export function SidebarProvider({
   const [ownOpen, setOwnOpen] = React.useState(defaultOpen)
   const [openMobile, setOpenMobile] = React.useState(false)
   const [tip, setTip] = React.useState<Tip | null>(null)
+  const tipTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const sidebarId = React.useId()
 
   const open = openProp ?? ownOpen
 
+  const showTip = React.useCallback((label: string, element: HTMLElement) => {
+    clearTimeout(tipTimer.current)
+    const rect = element.getBoundingClientRect()
+    setTip({ label, top: rect.top + rect.height / 2, left: rect.right + 10 })
+  }, [])
+
+  const hideTip = React.useCallback(() => {
+    clearTimeout(tipTimer.current)
+    // A moment's grace lets the tip glide to the next item instead of blinking.
+    tipTimer.current = setTimeout(() => setTip(null), 80)
+  }, [])
+
+  React.useEffect(() => {
+    const timer = tipTimer
+    return () => clearTimeout(timer.current)
+  }, [])
+
   const setOpen = React.useCallback(
     (next: boolean) => {
       setOwnOpen(next)
       onOpenChange?.(next)
+      clearTimeout(tipTimer.current)
       setTip(null)
     },
     [onOpenChange]
@@ -114,14 +156,23 @@ export function SidebarProvider({
       isMobile,
       toggle,
       collapsed,
+      shortcut,
       sidebarId,
-      showTip: (label, element) => {
-        const rect = element.getBoundingClientRect()
-        setTip({ label, top: rect.top + rect.height / 2, left: rect.right + 8 })
-      },
-      hideTip: () => setTip(null),
+      showTip,
+      hideTip,
     }),
-    [open, setOpen, openMobile, isMobile, toggle, collapsed, sidebarId]
+    [
+      open,
+      setOpen,
+      openMobile,
+      isMobile,
+      toggle,
+      collapsed,
+      shortcut,
+      sidebarId,
+      showTip,
+      hideTip,
+    ]
   )
 
   return (
@@ -145,7 +196,8 @@ export function SidebarProvider({
         // Fixed, so the scrolling list of items cannot clip it.
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-sm"
+          data-slot="sidebar-tooltip"
+          className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-md transition-[top,opacity,scale] duration-150 ease-out motion-reduce:transition-none starting:scale-95 starting:opacity-0"
           style={{ top: tip.top, left: tip.left }}
         >
           {tip.label}
@@ -158,10 +210,13 @@ export function SidebarProvider({
 export type SidebarOptions = {
   /** Names the navigation for assistive technology. */
   label?: string
+  /** Floating stands clear of the edges with rounded corners; docked fills the edge. */
+  variant?: "floating" | "docked"
 }
 
 export function Sidebar({
   label = "Sidebar",
+  variant = "floating",
   className,
   children,
   onKeyDown,
@@ -188,30 +243,48 @@ export function Sidebar({
   }, [isMobile, openMobile])
 
   const isHidden = isMobile && !openMobile
+  const floating = variant === "floating"
 
   return (
     <>
-      {isMobile && openMobile && (
+      {isMobile && (
         <div
           aria-hidden
-          className="absolute inset-0 z-40 bg-black/40 motion-safe:animate-in motion-safe:fade-in-0"
+          data-slot="sidebar-overlay"
+          className={cn(
+            "absolute inset-0 z-40 bg-black/40 transition-opacity duration-300 motion-reduce:transition-none",
+            openMobile ? "opacity-100" : "pointer-events-none opacity-0"
+          )}
           onClick={() => setOpenMobile(false)}
         />
       )}
       <nav
+        {...props}
         ref={ref}
         id={sidebarId}
         aria-label={label}
         data-slot="sidebar"
         data-state={collapsed ? "collapsed" : "expanded"}
+        data-variant={variant}
         data-mobile={isMobile || undefined}
         inert={isHidden || undefined}
         className={cn(
-          "group/sidebar flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sm text-sidebar-foreground",
+          "group/sidebar flex shrink-0 flex-col bg-sidebar text-sm text-sidebar-foreground",
+          floating
+            ? "rounded-xl border border-sidebar-border shadow-sm"
+            : "border-r border-sidebar-border",
           isMobile
-            ? "absolute inset-y-0 left-0 z-50 w-(--sidebar-width) max-w-[85%] shadow-lg transition-transform duration-200 motion-reduce:transition-none"
-            : "w-(--sidebar-width) transition-[width] duration-200 ease-out data-[state=collapsed]:w-(--sidebar-width-icon) motion-reduce:transition-none",
-          isHidden && "-translate-x-full shadow-none",
+            ? cn(
+                "absolute z-50 w-(--sidebar-width) max-w-[calc(100%-1.5rem)] shadow-lg transition-transform duration-300 motion-reduce:transition-none",
+                EASE,
+                floating ? "inset-y-2 left-2" : "inset-y-0 left-0",
+                isHidden && "-translate-x-[calc(100%+1rem)]"
+              )
+            : cn(
+                "w-(--sidebar-width) transition-[width] duration-300 data-[state=collapsed]:w-(--sidebar-width-icon) motion-reduce:transition-none",
+                EASE,
+                floating && "m-2 mr-0"
+              ),
           className
         )}
         onKeyDown={(event) => {
@@ -220,6 +293,11 @@ export function Sidebar({
 
           if (event.key === "Escape" && isMobile && openMobile) {
             setOpenMobile(false)
+            return
+          }
+
+          // Menus inside the sidebar handle their own keys.
+          if ((event.target as HTMLElement).closest("[data-sidebar-menu]")) {
             return
           }
 
@@ -232,7 +310,6 @@ export function Sidebar({
             items[next]?.focus()
           }
         }}
-        {...props}
       >
         {children}
       </nav>
@@ -253,20 +330,58 @@ export function SidebarHeader({
   )
 }
 
+/** True inside `SidebarContent`, where the sliding highlight shows hover. */
+const ContentContext = React.createContext(false)
+
 /** The part that scrolls. */
 export function SidebarContent({
   className,
+  children,
+  onPointerOver,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<"div">) {
+  const { collapsed } = useSidebar()
+  const ref = React.useRef<HTMLDivElement>(null)
+  const highlight = React.useRef<HTMLDivElement>(null)
+
+  // Folding moves every item, so the highlight would be in the wrong place.
+  React.useEffect(() => {
+    if (highlight.current) {
+      highlight.current.dataset.visible = "false"
+    }
+  }, [collapsed])
+
   return (
     <div
+      {...props}
+      ref={ref}
       data-slot="sidebar-content"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-2",
+        "relative flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-2",
         className
       )}
-      {...props}
-    />
+      onPointerOver={(event) => {
+        onPointerOver?.(event)
+        if (event.pointerType === "mouse" && ref.current && highlight.current) {
+          moveHighlight(ref.current, highlight.current, event.target)
+        }
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event)
+        if (highlight.current) {
+          highlight.current.dataset.visible = "false"
+        }
+      }}
+    >
+      <div
+        ref={highlight}
+        aria-hidden
+        data-visible="false"
+        className="pointer-events-none absolute top-0 left-0 rounded-md bg-sidebar-accent/70 opacity-0 transition-[opacity,translate,width,height] duration-200 ease-out data-[visible=true]:opacity-100 motion-reduce:transition-opacity"
+      />
+      <ContentContext.Provider value={true}>{children}</ContentContext.Provider>
+    </div>
   )
 }
 
@@ -278,7 +393,7 @@ export function SidebarFooter({
     <div
       data-slot="sidebar-footer"
       className={cn(
-        "flex shrink-0 flex-col gap-2 border-t border-sidebar-border p-2",
+        "flex shrink-0 flex-col gap-1 border-t border-sidebar-border p-2",
         className
       )}
       {...props}
@@ -287,7 +402,7 @@ export function SidebarFooter({
 }
 
 export type SidebarGroupOptions = {
-  /** Hidden while collapsed, but still read by assistive technology. */
+  /** Becomes a short rule while collapsed, but is still read by assistive technology. */
   label?: string
 }
 
@@ -310,9 +425,13 @@ export function SidebarGroup({
       {label && (
         <div
           id={labelId}
-          className="flex h-8 items-center px-2 font-mono text-xs text-muted-foreground transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-0 motion-reduce:transition-none"
+          className="relative flex h-8 items-center px-2 font-mono text-xs whitespace-nowrap text-muted-foreground"
         >
-          <span className="truncate">{label}</span>
+          <span className={cn("truncate", FADE)}>{label}</span>
+          <span
+            aria-hidden
+            className="absolute inset-x-2 top-1/2 h-px bg-sidebar-border opacity-0 transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-100 motion-reduce:transition-none"
+          />
         </div>
       )}
       <ul className="m-0 flex list-none flex-col gap-0.5 p-0">{children}</ul>
@@ -353,6 +472,7 @@ export function SidebarItem({
 }: SidebarItemOptions & Omit<React.HTMLAttributes<HTMLElement>, "children">) {
   const { collapsed, isMobile, setOpenMobile, showTip, hideTip } = useSidebar()
   const isNested = React.useContext(SubmenuContext)
+  const inContent = React.useContext(ContentContext)
   const label = tooltip ?? (typeof children === "string" ? children : null)
 
   const show = (element: HTMLElement) => {
@@ -365,9 +485,11 @@ export function SidebarItem({
     "data-active": active || undefined,
     "aria-current": active ? "page" : undefined,
     className: cn(
-      "group/item relative flex w-full items-center gap-2 rounded-md text-left text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0",
-      isNested ? "h-7 px-2" : "h-8 px-2",
-      className
+      ITEM,
+      isNested ? "h-7" : "h-8",
+      !inContent && "hover:bg-sidebar-accent",
+      className,
+      render?.props.className as string | undefined
     ),
     onPointerEnter: (event: React.PointerEvent<HTMLElement>) => {
       onPointerEnter?.(event)
@@ -395,17 +517,20 @@ export function SidebarItem({
   const content = (
     <>
       {icon}
-      <span className="min-w-0 flex-1 truncate group-data-[state=collapsed]/sidebar:sr-only">
-        {children}
-      </span>
+      <span className={cn("min-w-0 flex-1 truncate", FADE)}>{children}</span>
       {badge !== undefined && (
         <>
-          <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums group-data-[state=collapsed]/sidebar:sr-only">
+          <span
+            className={cn(
+              "ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums",
+              FADE
+            )}
+          >
             {badge}
           </span>
           <span
             aria-hidden
-            className="absolute top-1.5 right-1.5 hidden size-1.5 rounded-full bg-sidebar-primary group-data-[state=collapsed]/sidebar:block"
+            className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-sidebar-primary opacity-0 transition-opacity duration-200 group-data-[state=collapsed]/sidebar:opacity-100 motion-reduce:transition-none"
           />
         </>
       )}
@@ -414,17 +539,7 @@ export function SidebarItem({
 
   let element: React.ReactNode
   if (render) {
-    element = React.cloneElement(
-      render,
-      {
-        ...itemProps,
-        className: cn(
-          itemProps.className as string,
-          render.props.className as string | undefined
-        ),
-      },
-      content
-    )
+    element = React.cloneElement(render, itemProps, content)
   } else if (href) {
     element = (
       <a href={href} {...itemProps}>
@@ -465,9 +580,11 @@ export function SidebarSubmenu({
   children,
 }: SidebarSubmenuOptions) {
   const { collapsed, setOpen, showTip, hideTip } = useSidebar()
+  const inContent = React.useContext(ContentContext)
   const [ownOpen, setOwnOpen] = React.useState(defaultOpen)
   const listId = React.useId()
   const open = openProp ?? ownOpen
+  const shown = open && !collapsed
 
   const setSubmenuOpen = (next: boolean) => {
     setOwnOpen(next)
@@ -479,10 +596,10 @@ export function SidebarSubmenu({
       <button
         type="button"
         data-sidebar-item=""
-        data-active={(active && (collapsed || !open)) || undefined}
-        aria-expanded={open && !collapsed}
+        data-active={(active && !shown) || undefined}
+        aria-expanded={shown}
         aria-controls={listId}
-        className="group/item flex h-8 w-full items-center gap-2 rounded-md px-2 text-left outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+        className={cn(ITEM, "h-8", !inContent && "hover:bg-sidebar-accent")}
         onClick={() => {
           // Collapsed, there is no room for the items: expand to show them.
           if (collapsed) {
@@ -500,37 +617,394 @@ export function SidebarSubmenu({
         onBlur={hideTip}
       >
         {icon}
-        <span className="min-w-0 flex-1 truncate group-data-[state=collapsed]/sidebar:sr-only">
-          {label}
-        </span>
+        <span className={cn("min-w-0 flex-1 truncate", FADE)}>{label}</span>
         <ChevronRightIcon
           aria-hidden
           className={cn(
-            "ml-auto text-muted-foreground transition-transform duration-200 group-data-[state=collapsed]/sidebar:hidden motion-reduce:transition-none",
-            open && "rotate-90"
+            "ml-auto text-muted-foreground transition-[rotate,opacity] duration-200 group-data-[state=collapsed]/sidebar:opacity-0 motion-reduce:transition-none",
+            shown && "rotate-90"
           )}
         />
       </button>
 
-      <SubmenuContext.Provider value={true}>
-        <ul
-          id={listId}
-          hidden={!open || collapsed}
-          className="m-0 mt-0.5 ml-4 flex list-none flex-col gap-0.5 border-l border-sidebar-border p-0 pl-2"
-        >
-          {children}
-        </ul>
-      </SubmenuContext.Provider>
+      {/* Animating grid rows from 0fr to 1fr opens it to its natural height. */}
+      <div
+        inert={!shown || undefined}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none",
+          EASE,
+          shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <SubmenuContext.Provider value={true}>
+            <ul
+              id={listId}
+              className="m-0 ml-4 flex list-none flex-col gap-0.5 border-l border-sidebar-border py-0.5 pl-2"
+            >
+              {children}
+            </ul>
+          </SubmenuContext.Provider>
+        </div>
+      </div>
     </li>
   )
 }
 
+export type Workspace = {
+  id: string
+  name: string
+  /** A line under the name, such as the plan. */
+  description?: string
+  /** Replaces the initial in the avatar. */
+  icon?: React.ReactNode
+}
+
+export type SidebarWorkspaceSwitcherOptions = {
+  workspaces: Workspace[]
+  /** The id of the current workspace. */
+  value?: string
+  defaultValue?: string
+  onValueChange?: (id: string) => void
+  /** Adds a button to create a workspace at the end of the menu. */
+  onCreate?: () => void
+  createLabel?: string
+  searchPlaceholder?: string
+  className?: string
+}
+
+/** Shows the current workspace and opens a menu to find and switch to another. */
+export function SidebarWorkspaceSwitcher({
+  workspaces,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  onCreate,
+  createLabel = "Create workspace",
+  searchPlaceholder = "Find workspace...",
+  className,
+}: SidebarWorkspaceSwitcherOptions) {
+  const { collapsed, showTip, hideTip } = useSidebar()
+  const [ownValue, setOwnValue] = React.useState(
+    defaultValue ?? workspaces[0]?.id
+  )
+  const [open, setOpen] = React.useState(false)
+  const [query, setQuery] = React.useState("")
+  const [highlighted, setHighlighted] = React.useState(0)
+  const root = React.useRef<HTMLDivElement>(null)
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  const input = React.useRef<HTMLInputElement>(null)
+  const list = React.useRef<HTMLUListElement>(null)
+  const id = React.useId()
+
+  const value = valueProp ?? ownValue
+  const current = workspaces.find((each) => each.id === value) ?? workspaces[0]
+  const results = filterWorkspaces(workspaces, query)
+  const active = Math.min(highlighted, results.length - 1)
+
+  const openMenu = () => {
+    setQuery("")
+    setHighlighted(
+      Math.max(
+        0,
+        workspaces.findIndex((each) => each.id === value)
+      )
+    )
+    setOpen(true)
+    hideTip()
+  }
+
+  const close = (restoreFocus: boolean) => {
+    setOpen(false)
+    if (restoreFocus) trigger.current?.focus()
+  }
+
+  const choose = (workspace: Workspace) => {
+    setOwnValue(workspace.id)
+    onValueChange?.(workspace.id)
+    close(true)
+  }
+
+  const highlight = (index: number) => {
+    setHighlighted(index)
+    list.current?.children[index]?.scrollIntoView({ block: "nearest" })
+  }
+
+  React.useEffect(() => {
+    if (open) input.current?.focus()
+  }, [open])
+
+  React.useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => document.removeEventListener("pointerdown", onPointerDown)
+  }, [open])
+
+  const showName = (element: HTMLElement) => {
+    if (collapsed && !open && current) showTip(current.name, element)
+  }
+
+  return (
+    <div
+      ref={root}
+      data-slot="sidebar-workspace-switcher"
+      className={cn("relative", className)}
+      onBlur={(event) => {
+        if (open && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false)
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        data-sidebar-item=""
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={`${id}-menu`}
+        className="flex h-10 w-full items-center gap-2 overflow-hidden rounded-md px-1 text-left whitespace-nowrap transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset aria-expanded:bg-sidebar-accent"
+        onClick={() => (open ? close(false) : openMenu())}
+        onPointerEnter={(event) => showName(event.currentTarget)}
+        onPointerLeave={hideTip}
+        onFocus={(event) => showName(event.currentTarget)}
+        onBlur={hideTip}
+      >
+        <WorkspaceAvatar workspace={current} />
+        <span className={cn("grid min-w-0 flex-1 leading-tight", FADE)}>
+          <span className="sr-only">Switch workspace, current: </span>
+          <span className="truncate font-medium">{current?.name}</span>
+          {current?.description && (
+            <span className="truncate text-xs text-muted-foreground">
+              {current.description}
+            </span>
+          )}
+        </span>
+        <ChevronsUpDownIcon
+          aria-hidden
+          className={cn("size-4 shrink-0 text-muted-foreground", FADE)}
+        />
+      </button>
+
+      <div
+        id={`${id}-menu`}
+        role="dialog"
+        aria-label="Switch workspace"
+        data-sidebar-menu=""
+        data-state={open ? "open" : "closed"}
+        className={cn(
+          "absolute z-50 flex flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg duration-150 ease-out motion-reduce:transition-none",
+          collapsed
+            ? "top-0 left-full ml-3 w-60 origin-top-left"
+            : "inset-x-0 top-full mt-1 origin-top",
+          // Visibility waits for the fade on the way out and none on the way in.
+          open
+            ? "visible scale-100 opacity-100 transition-[opacity,scale]"
+            : "invisible scale-95 opacity-0 transition-[opacity,scale,visibility]"
+        )}
+      >
+        <div className="flex items-center gap-2 border-b px-3">
+          <SearchIcon
+            aria-hidden
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+          <input
+            ref={input}
+            role="combobox"
+            aria-label="Find workspace"
+            aria-expanded={open}
+            aria-controls={`${id}-list`}
+            aria-autocomplete="list"
+            aria-activedescendant={
+              results[active] ? `${id}-option-${active}` : undefined
+            }
+            placeholder={searchPlaceholder}
+            value={query}
+            className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setHighlighted(0)
+            }}
+            onKeyDown={(event) => {
+              const count = results.length
+
+              if (event.key === "ArrowDown" && count > 0) {
+                event.preventDefault()
+                highlight((active + 1) % count)
+              } else if (event.key === "ArrowUp" && count > 0) {
+                event.preventDefault()
+                highlight((active - 1 + count) % count)
+              } else if (event.key === "Enter" && results[active]) {
+                event.preventDefault()
+                choose(results[active])
+              } else if (event.key === "Escape") {
+                event.preventDefault()
+                close(true)
+              }
+            }}
+          />
+        </div>
+
+        <ul
+          ref={list}
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Workspaces"
+          className="m-0 max-h-60 list-none overflow-y-auto p-1 empty:hidden"
+          // Keeps focus in the search box, so choosing does not close the menu first.
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {results.map((workspace, index) => (
+            <li
+              key={workspace.id}
+              id={`${id}-option-${index}`}
+              role="option"
+              aria-selected={index === active}
+              data-highlighted={index === active || undefined}
+              className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+              onPointerMove={() => setHighlighted(index)}
+              onClick={() => choose(workspace)}
+            >
+              <WorkspaceAvatar workspace={workspace} />
+              <span className="grid min-w-0 flex-1 leading-tight">
+                <span className="truncate">{workspace.name}</span>
+                {workspace.description && (
+                  <span className="truncate text-xs text-muted-foreground">
+                    {workspace.description}
+                  </span>
+                )}
+              </span>
+              {workspace.id === value && (
+                <>
+                  <CheckIcon aria-hidden className="size-4 shrink-0" />
+                  <span className="sr-only">, current</span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {results.length === 0 && (
+          <p className="m-0 px-3 py-6 text-center text-sm text-muted-foreground">
+            No workspaces found.
+          </p>
+        )}
+
+        {onCreate && (
+          <div className="border-t p-1">
+            <button
+              type="button"
+              className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4"
+              onClick={() => {
+                close(true)
+                onCreate()
+              }}
+            >
+              <PlusIcon aria-hidden />
+              {createLabel}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function WorkspaceAvatar({ workspace }: { workspace?: Workspace }) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-sidebar-primary text-xs font-medium text-sidebar-primary-foreground [&_svg]:size-3.5"
+    >
+      {workspace?.icon ?? workspace?.name.trim().charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
+/** The collapse button that lives in the sidebar itself, usually the footer. */
+export function SidebarCollapse({
+  className,
+  onClick,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: React.ComponentProps<"button">) {
+  const { collapsed, isMobile, toggle, sidebarId, shortcut, showTip, hideTip } =
+    useSidebar()
+  const isMac = useIsMac()
+
+  const label = isMobile ? "Close" : collapsed ? "Expand" : "Collapse"
+  const show = (element: HTMLElement) => {
+    if (collapsed) showTip(label, element)
+  }
+
+  return (
+    <button
+      type="button"
+      data-slot="sidebar-collapse"
+      data-sidebar-item=""
+      aria-controls={sidebarId}
+      aria-keyshortcuts={shortcut ? keyShortcuts(shortcut) : undefined}
+      className={cn(ITEM, "h-8 hover:bg-sidebar-accent", className)}
+      {...props}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) toggle()
+      }}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event)
+        show(event.currentTarget)
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event)
+        hideTip()
+      }}
+      onFocus={(event) => {
+        onFocus?.(event)
+        show(event.currentTarget)
+      }}
+      onBlur={(event) => {
+        onBlur?.(event)
+        hideTip()
+      }}
+    >
+      {collapsed ? (
+        <PanelLeftOpenIcon aria-hidden />
+      ) : (
+        <PanelLeftCloseIcon aria-hidden />
+      )}
+      <span className={cn("min-w-0 flex-1 truncate", FADE)}>{label}</span>
+      {shortcut && !isMobile && (
+        <kbd
+          aria-hidden
+          className={cn(
+            "ml-auto shrink-0 rounded border border-sidebar-border px-1 font-sans text-[0.6875rem] text-muted-foreground",
+            FADE
+          )}
+        >
+          {shortcutLabel(shortcut, isMac)}
+        </kbd>
+      )}
+    </button>
+  )
+}
+
+/** A toggle for outside the sidebar, such as the page header on phones. */
 export function SidebarTrigger({
   className,
   onClick,
   ...props
 }: React.ComponentProps<"button">) {
-  const { open, openMobile, isMobile, toggle, sidebarId } = useSidebar()
+  const { open, openMobile, isMobile, toggle, sidebarId, shortcut } =
+    useSidebar()
 
   return (
     <button
@@ -539,16 +1013,16 @@ export function SidebarTrigger({
       aria-label="Toggle sidebar"
       aria-controls={sidebarId}
       aria-expanded={isMobile ? openMobile : open}
-      aria-keyshortcuts="Meta+B Control+B"
+      aria-keyshortcuts={shortcut ? keyShortcuts(shortcut) : undefined}
       className={cn(
         "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4",
         className
       )}
+      {...props}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) toggle()
       }}
-      {...props}
     >
       <PanelLeftIcon aria-hidden />
     </button>
@@ -563,10 +1037,7 @@ export function SidebarInset({
   return (
     <div
       data-slot="sidebar-inset"
-      className={cn(
-        "flex h-full min-w-0 flex-1 flex-col overflow-auto bg-background",
-        className
-      )}
+      className={cn("flex min-w-0 flex-1 flex-col overflow-auto", className)}
       {...props}
     />
   )
@@ -608,6 +1079,31 @@ export function nextIndex(current: number, count: number, key: string) {
   }
 }
 
+/** Workspaces whose name or description contains the query, ignoring case. */
+export function filterWorkspaces(workspaces: Workspace[], query: string) {
+  const needle = query.trim().toLowerCase()
+
+  if (!needle) {
+    return workspaces
+  }
+
+  return workspaces.filter((workspace) =>
+    `${workspace.name} ${workspace.description ?? ""}`
+      .toLowerCase()
+      .includes(needle)
+  )
+}
+
+/** How the shortcut reads on the keyboard in front of the user. */
+export function shortcutLabel(key: string, mac: boolean) {
+  return `${mac ? "⌘" : "Ctrl "}${key.toUpperCase()}`
+}
+
+function keyShortcuts(key: string) {
+  const upper = key.toUpperCase()
+  return `Meta+${upper} Control+${upper}`
+}
+
 /** Items that can take focus right now, in the order they appear. */
 function focusableItems(root: HTMLElement | null) {
   if (!root) {
@@ -616,7 +1112,40 @@ function focusableItems(root: HTMLElement | null) {
 
   return Array.from(
     root.querySelectorAll<HTMLElement>("[data-sidebar-item]")
-  ).filter((element) => element.offsetParent !== null)
+  ).filter(
+    (element) => element.offsetParent !== null && !element.closest("[inert]")
+  )
+}
+
+/** Slides the hover highlight under the item the pointer is over. */
+function moveHighlight(
+  content: HTMLElement,
+  highlight: HTMLElement,
+  target: EventTarget
+) {
+  const item =
+    target instanceof Element
+      ? target.closest<HTMLElement>("[data-sidebar-item]")
+      : null
+
+  if (!item || !content.contains(item) || item.closest("[inert]")) {
+    return
+  }
+
+  const box = item.getBoundingClientRect()
+  const frame = content.getBoundingClientRect()
+  const appearing = highlight.dataset.visible !== "true"
+
+  // Appearing, it fades in where it is rather than sliding from where it was.
+  if (appearing) highlight.style.transitionProperty = "opacity"
+  highlight.style.translate = `${box.left - frame.left + content.scrollLeft}px ${box.top - frame.top + content.scrollTop}px`
+  highlight.style.width = `${box.width}px`
+  highlight.style.height = `${box.height}px`
+  if (appearing) {
+    highlight.getBoundingClientRect()
+    highlight.style.transitionProperty = ""
+  }
+  highlight.dataset.visible = "true"
 }
 
 function useMediaQuery(query: string) {
@@ -628,5 +1157,15 @@ function useMediaQuery(query: string) {
     },
     () => window.matchMedia(query).matches,
     () => false
+  )
+}
+
+const subscribeNever = () => () => {}
+
+function useIsMac() {
+  return React.useSyncExternalStore(
+    subscribeNever,
+    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
+    () => true
   )
 }
