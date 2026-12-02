@@ -102,6 +102,22 @@ export const components: Registry["items"] = [
     categories: ["agents"],
   },
   {
+    name: "sidebar",
+    type: "registry:component",
+    title: "Sidebar",
+    description:
+      "App navigation that folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/sidebar/sidebar.tsx",
+        type: "registry:component",
+        target: "@components/sidebar.tsx",
+      },
+    ],
+    categories: ["layout"],
+  },
+  {
     name: "ansi-output",
     type: "registry:component",
     title: "ANSI output",

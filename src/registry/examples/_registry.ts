@@ -14,6 +14,7 @@ export const examples: Registry["items"] = [
   "agent-tree-demo",
   "patch-review-demo",
   "touched-files-demo",
+  "sidebar-demo",
 ].map((name) => ({
   name,
   type: "registry:example",

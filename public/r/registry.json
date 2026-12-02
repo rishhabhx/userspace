@@ -143,6 +143,26 @@
       "author": "Rishabh Prashar"
     },
     {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "description": "App navigation that folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/sidebar/sidebar.tsx",
+          "type": "registry:component",
+          "target": "@components/sidebar.tsx"
+        }
+      ],
+      "categories": [
+        "layout"
+      ],
+      "type": "registry:component",
+      "author": "Rishabh Prashar"
+    },
+    {
       "name": "ansi-output",
       "title": "ANSI output",
       "description": "Terminal output with its colors, links and redrawn lines, as it arrives.",
