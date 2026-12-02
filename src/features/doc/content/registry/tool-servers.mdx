@@ -1,0 +1,71 @@
+---
+title: Tool servers
+description: Connected tool servers, their tools and inputs, and how each last call went.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, tools]
+---
+
+<ComponentPreview name="tool-servers-demo" />
+
+<DocDependencies name="tool-servers" />
+
+## Features
+
+- Each server's transport and status, with the error when it failed to connect.
+- Folds open to list its tools, their inputs and which are required.
+- How each tool's last call went, and how long it took.
+- Search across servers and tools.
+
+## Usage
+
+```tsx
+import { ToolServers } from "@/components/tool-servers"
+```
+
+```tsx
+<ToolServers
+  servers={[
+    {
+      id: "orders",
+      name: "orders",
+      transport: "http",
+      status: "connected",
+      tools: [
+        {
+          name: "lookup_order",
+          inputs: [{ name: "order_id", type: "string", required: true }],
+        },
+      ],
+    },
+    {
+      id: "crm",
+      name: "crm",
+      status: "error",
+      error: "Connection refused",
+      tools: [],
+    },
+  ]}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/tool-servers/tool-servers.tsx"
+  name="ToolServersOptions"
+/>
+
+### ToolServer
+
+<AutoTypeTable
+  path="src/registry/components/tool-servers/tool-servers.tsx"
+  name="ToolServer"
+/>
+
+## Accessibility
+
+- Servers are buttons that say whether they are expanded.
+- Inputs are a table with headers.
+- Status is written out, not only shown as a colored dot.

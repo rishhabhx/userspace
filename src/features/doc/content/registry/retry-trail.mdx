@@ -1,0 +1,67 @@
+---
+title: Retry trail
+description: Every attempt at one step, with failures, waits between retries, fallbacks and the result.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, tools]
+---
+
+<ComponentPreview name="retry-trail-demo" canReplay />
+
+<DocDependencies name="retry-trail" />
+
+## Features
+
+- Each attempt with its target, error and how long it took.
+- The backoff before each retry, counting down while it waits.
+- Switches to a different target are marked as fallbacks.
+- A summary of retries, fallbacks, total time and which attempt worked.
+
+## Usage
+
+```tsx
+import { RetryTrail } from "@/components/retry-trail"
+```
+
+```tsx
+<RetryTrail
+  attempts={[
+    {
+      id: "1",
+      target: "Primary model",
+      status: "failed",
+      error: "Timed out after 2s",
+      ms: 2000,
+    },
+    {
+      id: "2",
+      target: "Backup model",
+      fallback: true,
+      status: "running",
+      backoff: 500,
+      ms: 600,
+    },
+  ]}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/retry-trail/retry-trail.tsx"
+  name="RetryTrailOptions"
+/>
+
+### Attempt
+
+<AutoTypeTable
+  path="src/registry/components/retry-trail/retry-trail.tsx"
+  name="Attempt"
+/>
+
+## Accessibility
+
+- Attempts are an ordered list, and each wait is read as part of the attempt after it.
+- The summary is announced as it changes.
+- Nothing animates when the user prefers reduced motion.

@@ -1,0 +1,50 @@
+---
+title: Call console
+description: A live call between a caller and a voice agent, with the controls to steer it.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="call-console-demo" />
+
+<DocDependencies name="call-console" />
+
+## Features
+
+- Both parties, the call status and a running clock.
+- Shows who is speaking.
+- Mute, hold, transfer and hang up; a control stays disabled until you pass its handler.
+
+## Usage
+
+```tsx
+import { CallConsole } from "@/components/call-console"
+```
+
+```tsx
+<CallConsole
+  status="connected"
+  caller={{ name: "Jordan Lee", detail: "+1 555 0142" }}
+  agent={{ name: "Ava", detail: "Voice agent" }}
+  elapsed={74000}
+  speaking="caller"
+  muted={muted}
+  onMutedChange={setMuted}
+  onHangUp={hangUp}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/call-console/call-console.tsx"
+  name="CallConsoleOptions"
+/>
+
+## Accessibility
+
+- Mute and hold are toggle buttons that say whether they are pressed, with labels that stay the same.
+- Status changes are announced.
+- The speaking indicator does not animate when the user prefers reduced motion.

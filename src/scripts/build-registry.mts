@@ -79,8 +79,9 @@ export const Index: Record<string, any> = {`
 }`
 
   // Build registry.json
+  // Items under review get a preview but stay out of what people install.
   const publishedItems = registry.items.filter(
-    (item) => item.type !== "registry:example"
+    (item) => item.type !== "registry:example" && !item.meta?.testing
   )
 
   const registryJSON = JSON.stringify(

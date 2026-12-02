@@ -1,0 +1,66 @@
+---
+title: Call fields
+description: The details an agent needs from a call, filling in as it hears them.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="call-fields-demo" canReplay />
+
+<DocDependencies name="call-fields" />
+
+## Features
+
+- Each field shows whether it is waiting, being listened for, captured, confirmed or unclear.
+- The words each value came from, and how sure the agent is.
+- A new value is briefly highlighted.
+- Optionally lets a person correct a value, which then counts as confirmed.
+
+## Usage
+
+```tsx
+import { CallFields } from "@/components/call-fields"
+```
+
+```tsx
+<CallFields
+  fields={[
+    {
+      id: "order",
+      label: "Order number",
+      value: "481277",
+      status: "confirmed",
+    },
+    {
+      id: "postcode",
+      label: "Postcode",
+      value: "SW9 8?",
+      status: "unclear",
+      confidence: 0.41,
+    },
+    { id: "callback", label: "Text updates to", status: "listening" },
+  ]}
+  onValueChange={(id, value) => save(id, value)}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/call-fields/call-fields.tsx"
+  name="CallFieldsOptions"
+/>
+
+### CallField
+
+<AutoTypeTable
+  path="src/registry/components/call-fields/call-fields.tsx"
+  name="CallField"
+/>
+
+## Accessibility
+
+- Fields are a description list, and each status is given in text, not only by its icon.
+- The highlight on a new value does not animate when the user prefers reduced motion.

@@ -39,6 +39,7 @@ import {
 import { getDocContent } from "@/features/doc/lib/doc-content"
 import type { Doc } from "@/features/doc/types/document"
 
+import { TestingBadge } from "./doc-list"
 import { PostByline, PostSeries, RelatedPosts } from "./post-extras"
 import { ProjectMeta } from "./project-meta"
 
@@ -223,6 +224,13 @@ export async function DocPage({
 
         <Prose className="px-(--page-padding) py-8 [--page-padding:--spacing(4)]">
           <p className="text-muted-foreground">{doc.metadata.description}</p>
+
+          {doc.metadata.testing && (
+            <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
+              <TestingBadge className="text-foreground" />
+              Under review: not on the live site or in the registry yet.
+            </p>
+          )}
 
           {isPost ? (
             <>

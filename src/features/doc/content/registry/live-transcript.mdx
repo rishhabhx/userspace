@@ -1,0 +1,74 @@
+---
+title: Live transcript
+description: What both sides said as it is recognised, with interruptions, tool calls and silences in line.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="live-transcript-demo" canReplay />
+
+<DocDependencies name="live-transcript" />
+
+## Features
+
+- Words that may still change are shown apart from final ones.
+- Lines cut off by the other side are marked as interrupted.
+- The agent's tool calls and long silences sit in the transcript where they happened.
+- Follows the newest line, and stops following when the reader scrolls up.
+
+## Usage
+
+```tsx
+import { LiveTranscript } from "@/components/live-transcript"
+```
+
+```tsx
+<LiveTranscript
+  entries={[
+    {
+      kind: "speech",
+      id: "1",
+      speaker: "agent",
+      text: "Hi, this is Ava.",
+      final: true,
+      at: 0,
+    },
+    {
+      kind: "speech",
+      id: "2",
+      speaker: "caller",
+      text: "my order was meant to",
+      at: 3100,
+    },
+    {
+      kind: "tool",
+      id: "3",
+      name: "lookup_order",
+      status: "running",
+      at: 9000,
+    },
+  ]}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/live-transcript/live-transcript.tsx"
+  name="LiveTranscriptOptions"
+/>
+
+### TranscriptEntry
+
+<AutoTypeTable
+  path="src/registry/components/live-transcript/live-transcript.tsx"
+  name="TranscriptEntry"
+/>
+
+## Accessibility
+
+- The transcript is a log, so new lines are announced without moving focus.
+- Interruptions and tool calls are stated in words, not only shown with icons.
+- Nothing animates when the user prefers reduced motion.

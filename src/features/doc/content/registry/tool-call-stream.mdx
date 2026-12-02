@@ -1,0 +1,49 @@
+---
+title: Tool call stream
+description: A tool call as the model writes it, with arguments filling in, then the result or error.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, tools]
+---
+
+<ComponentPreview name="tool-call-stream-demo" canReplay />
+
+<DocDependencies name="tool-call-stream" />
+
+## Features
+
+- Reads arguments that stop mid-way, so fields appear as the model writes them.
+- Switches between fields and the raw JSON.
+- The result or error, the attempt and how long the tool ran.
+
+## Usage
+
+```tsx
+import { ToolCallStream } from "@/components/tool-call-stream"
+```
+
+```tsx
+<ToolCallStream
+  name="lookup_order"
+  args={partialArgs}
+  status="streaming"
+  attempt={1}
+  maxAttempts={3}
+/>
+```
+
+`parsePartialJson` is exported too: it reads as much of an unfinished JSON string as it can.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/tool-call-stream/tool-call-stream.tsx"
+  name="ToolCallStreamOptions"
+/>
+
+## Accessibility
+
+- The view switch is toggle buttons that say which one is pressed.
+- Status changes are announced, but not every character as it arrives.
+- Nothing animates when the user prefers reduced motion.
