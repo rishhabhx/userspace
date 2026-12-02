@@ -1,0 +1,289 @@
+---
+title: Sidebar
+description: Floating app navigation with a workspace switcher. Folds to icons, opens as a drawer on phones and toggles with Cmd+B.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [layout]
+---
+
+<ComponentPreview name="sidebar-demo" />
+
+<DocDependencies name="sidebar" />
+
+## Features
+
+- Floats clear of the page edges with rounded corners, or docks to the edge.
+- A workspace switcher with search, a check on the current workspace and an optional create button. It opens upward when it sits at the bottom.
+- Your logo and name on the left of the header, the toggle on the right. Folded to a rail, only the logo stays, and pointing at it swaps in the toggle in the same spot.
+- The toggle's icon shows the panel opening and closing. In the rail, each label shows in a tooltip that glides from item to item.
+- Opens as a drawer on phones, closes on Escape, a tap outside or a choice, and gives focus back to the button that opened it.
+- Toggles with Cmd+B or Ctrl+B, or a key of your choice; the toggle's tooltip shows the right one for the keyboard.
+- A highlight that slides under the pointer, submenus that open to their natural height, and text that fades as the width eases.
+- Groups, nested submenus, badges and the current page.
+- Arrow keys, Home and End move between items.
+- Works with any router: pass your link component through `render`.
+- Uses the sidebar colors of your shadcn theme.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/sidebar
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="sidebar" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="sidebar" title="components/sidebar.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import {
+  Sidebar,
+  SidebarBrand,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
+  SidebarItem,
+  SidebarProvider,
+  SidebarSubmenu,
+  SidebarTrigger,
+  SidebarWorkspaceSwitcher,
+} from "@/components/sidebar"
+```
+
+```tsx
+<SidebarProvider className="h-svh">
+  <Sidebar>
+    <SidebarHeader>
+      <SidebarBrand logo={<Logo />} name="Acme" href="/" />
+      <SidebarTrigger />
+    </SidebarHeader>
+    <SidebarContent>
+      <SidebarGroup label="Platform">
+        <SidebarItem icon={<HouseIcon />} href="/" active>
+          Home
+        </SidebarItem>
+        <SidebarItem icon={<InboxIcon />} href="/inbox" badge={3}>
+          Inbox
+        </SidebarItem>
+        <SidebarSubmenu icon={<FolderIcon />} label="Projects">
+          <SidebarItem href="/projects/web">Web</SidebarItem>
+          <SidebarItem href="/projects/api">API</SidebarItem>
+        </SidebarSubmenu>
+      </SidebarGroup>
+    </SidebarContent>
+    <SidebarFooter>
+      <SidebarWorkspaceSwitcher
+        workspaces={[
+          { id: "acme", name: "Acme", description: "Pro" },
+          { id: "personal", name: "Personal", description: "Hobby" },
+        ]}
+        value={workspace}
+        onValueChange={setWorkspace}
+      />
+    </SidebarFooter>
+  </Sidebar>
+  <SidebarInset>
+    <header>
+      <SidebarTrigger className="md:hidden" />
+    </header>
+    <main>{children}</main>
+  </SidebarInset>
+</SidebarProvider>
+```
+
+The provider needs a height, such as `h-svh` for a whole page. The sidebar and `SidebarInset` each scroll on their own.
+
+`SidebarHeader` is a row. `SidebarTrigger` works in both places. In the sidebar's header, beside `SidebarBrand`, it folds the sidebar in place. On phones the sidebar is a hidden drawer, so keep a second one in the page header to open it; `md:hidden` shows it only there.
+
+For a sidebar flush with the edge, pass `variant="docked"`.
+
+### With Next.js
+
+Pass `Link` through `render` to keep client-side navigation, and mark the current page with the pathname.
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+function NavItem({ href, icon, children }: NavItemProps) {
+  const pathname = usePathname()
+
+  return (
+    <SidebarItem
+      icon={icon}
+      active={pathname === href}
+      render={<Link href={href} />}
+    >
+      {children}
+    </SidebarItem>
+  )
+}
+```
+
+### Remembering the state
+
+Store the choice in a cookie and read it on the server, so the page renders folded or open from the start.
+
+```tsx
+// app/layout.tsx
+import { cookies } from "next/headers"
+
+export default async function Layout({ children }: LayoutProps<"/">) {
+  const open = (await cookies()).get("sidebar")?.value !== "false"
+
+  return <AppSidebar defaultOpen={open}>{children}</AppSidebar>
+}
+```
+
+```tsx
+// app-sidebar.tsx, a client component
+<SidebarProvider
+  defaultOpen={defaultOpen}
+  onOpenChange={(open) => {
+    document.cookie = `sidebar=${open}; path=/; max-age=31536000`
+  }}
+>
+```
+
+### Your own header and footer content
+
+The sidebar carries `data-state="collapsed"` while folded. Fade your own text with it, the way the items do, and clip it so it does not spill while the width eases:
+
+```tsx
+<div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
+  <Avatar />
+  <span className="transition-opacity group-data-[state=collapsed]/sidebar:opacity-0">
+    Alex Doe
+  </span>
+</div>
+```
+
+### Width
+
+```tsx
+<SidebarProvider
+  style={{ "--sidebar-width": "18rem", "--sidebar-width-icon": "3.5rem" }}
+>
+```
+
+## API reference
+
+### SidebarProvider
+
+Also accepts every prop of `div`.
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarProviderOptions"
+/>
+
+### Sidebar
+
+Also accepts every prop of `nav`.
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarOptions"
+/>
+
+### SidebarBrand
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarBrandOptions"
+/>
+
+### SidebarWorkspaceSwitcher
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarWorkspaceSwitcherOptions"
+/>
+
+Each workspace:
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="Workspace"
+/>
+
+### SidebarItem
+
+Also accepts the props of the element it renders: `a` with `href`, your link with `render`, otherwise `button`.
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarItemOptions"
+/>
+
+### SidebarSubmenu
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarSubmenuOptions"
+/>
+
+### SidebarGroup
+
+<AutoTypeTable
+  path="src/registry/components/sidebar/sidebar.tsx"
+  name="SidebarGroupOptions"
+/>
+
+### SidebarTrigger
+
+Accepts every prop of `button`. On wide screens its tooltip says whether it will collapse or expand, with the shortcut.
+
+### useSidebar
+
+Returns `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `collapsed` and `toggle`, for building your own controls.
+
+## Accessibility
+
+- The sidebar is a labelled `nav`, and the current page is marked with `aria-current="page"`.
+- Folded, labels stay in the document for assistive technology; the tooltips are only visual.
+- The trigger says whether the sidebar is expanded, which element it controls, and its shortcut. Its tooltip is only visual.
+- The workspace switcher opens a dialog with a search box. Arrow keys move through the matching workspaces, Enter switches, and Escape closes it and returns focus to the switcher.
+- The closed drawer is inert, so its items cannot be reached with Tab.
+- Submenus say whether they are expanded. Clicking one while folded expands the sidebar to show it.
+- Folding, the drawer, submenus and the hover highlight do not animate when the user prefers reduced motion.

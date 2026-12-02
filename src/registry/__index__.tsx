@@ -126,6 +126,23 @@ export const Index: Record<string, any> = {
     categories: ["agents"],
     meta: undefined,
   },
+  "sidebar": {
+    name: "sidebar",
+    description: "Floating app navigation with a workspace switcher. Folds to icons, opens as a drawer on phones and toggles with Cmd+B.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/sidebar/sidebar.tsx",
+      type: "registry:component",
+      target: "@components/sidebar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/sidebar/sidebar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "sidebar"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["layout"],
+    meta: undefined,
+  },
   "ansi-output": {
     name: "ansi-output",
     description: "Terminal output with its colors, links and redrawn lines, as it arrives.",
@@ -435,6 +452,23 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/touched-files-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "touched-files-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "sidebar-demo": {
+    name: "sidebar-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/sidebar-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/sidebar-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "sidebar-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,
