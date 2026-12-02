@@ -20,6 +20,112 @@ export const Index: Record<string, any> = {
     categories: ["graphics"],
     meta: undefined,
   },
+  "agent-response": {
+    name: "agent-response",
+    description: "How an agent reached its answer: thinking, searches and tool calls, as they happen.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/agent-response/agent-response.tsx",
+      type: "registry:component",
+      target: "@components/agent-response.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/agent-response/agent-response.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "agent-response"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
+  "context-meter": {
+    name: "context-meter",
+    description: "What fills a context window, and where clearing and compaction start.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/context-meter/context-meter.tsx",
+      type: "registry:component",
+      target: "@components/context-meter.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/context-meter/context-meter.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "context-meter"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
+  "trace-waterfall": {
+    name: "trace-waterfall",
+    description: "Every model call, tool call and subagent of a run, on one timeline.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/trace-waterfall/trace-waterfall.tsx",
+      type: "registry:component",
+      target: "@components/trace-waterfall.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/trace-waterfall/trace-waterfall.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "trace-waterfall"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
+  "agent-tree": {
+    name: "agent-tree",
+    description: "A lead agent and its subagents, with what each one is doing.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/agent-tree/agent-tree.tsx",
+      type: "registry:component",
+      target: "@components/agent-tree.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/agent-tree/agent-tree.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "agent-tree"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
+  "patch-review": {
+    name: "patch-review",
+    description: "Changes an agent proposes, accepted or rejected one hunk at a time.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/patch-review/patch-review.tsx",
+      type: "registry:component",
+      target: "@components/patch-review.tsx",
+    },{
+      path: "src/registry/lib/parse-patch/parse-patch.ts",
+      type: "registry:lib",
+      target: "@lib/parse-patch.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/patch-review/patch-review.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "patch-review"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
+  "touched-files": {
+    name: "touched-files",
+    description: "The files an agent read, edited, created and deleted, as a tree.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/components/touched-files/touched-files.tsx",
+      type: "registry:component",
+      target: "@components/touched-files.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/components/touched-files/touched-files.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "touched-files"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["agents"],
+    meta: undefined,
+  },
   "ansi-output": {
     name: "ansi-output",
     description: "Terminal output with its colors, links and redrawn lines, as it arrives.",
@@ -227,6 +333,108 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/compaction-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "compaction-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "agent-response-demo": {
+    name: "agent-response-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/agent-response-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/agent-response-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "agent-response-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "context-meter-demo": {
+    name: "context-meter-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/context-meter-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/context-meter-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "context-meter-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "trace-waterfall-demo": {
+    name: "trace-waterfall-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/trace-waterfall-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/trace-waterfall-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "trace-waterfall-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "agent-tree-demo": {
+    name: "agent-tree-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/agent-tree-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/agent-tree-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "agent-tree-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "patch-review-demo": {
+    name: "patch-review-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/patch-review-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/patch-review-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "patch-review-demo"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "touched-files-demo": {
+    name: "touched-files-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/touched-files-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/touched-files-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "touched-files-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,

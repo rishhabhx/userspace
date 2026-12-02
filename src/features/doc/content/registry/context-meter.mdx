@@ -1,0 +1,126 @@
+---
+title: Context meter
+description: What fills a context window, and where clearing and compaction start.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="context-meter-demo" />
+
+<DocDependencies name="context-meter" />
+
+## Features
+
+- One bar for the whole window, split into the parts that fill it.
+- Marks for thresholds, such as where old tool results are cleared or the context is compacted.
+- A legend with tokens and the share of the window for every part, and what is still free.
+- Shows an overflow in place, past a red limit line, instead of cutting it off.
+- Colors from your theme's chart variables, or any class you pass.
+- A server component with no dependencies.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/context-meter
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="context-meter" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="context-meter" title="components/context-meter.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { ContextMeter } from "@/components/context-meter"
+```
+
+```tsx
+<ContextMeter
+  limit={200_000}
+  parts={[
+    { label: "System prompt", tokens: 3_000 },
+    { label: "Tools", tokens: 8_000 },
+    { label: "Messages", tokens: 41_000 },
+    { label: "Tool results", tokens: 62_000 },
+  ]}
+  marks={[
+    { at: 100_000, label: "clear tool results" },
+    { at: 150_000, label: "compact" },
+  ]}
+/>
+```
+
+Token counts come from your provider: most APIs return them with every response, and some can count a request before you send it. The thresholds in the demo are the defaults of Claude's [context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) and [compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold).
+
+### Colors
+
+Each part takes a background class. Without one, parts cycle through `bg-chart-1` to `bg-chart-5`.
+
+```tsx
+<ContextMeter
+  limit={128_000}
+  parts={[{ label: "Messages", tokens: 90_000, className: "bg-sky-500" }]}
+/>
+```
+
+## API reference
+
+### ContextMeter
+
+Also accepts every prop of `figure`, except `children`.
+
+<AutoTypeTable
+  path="src/registry/components/context-meter/context-meter.tsx"
+  name="ContextMeterOptions"
+/>
+
+### ContextPart
+
+<AutoTypeTable
+  path="src/registry/components/context-meter/context-meter.tsx"
+  name="ContextPart"
+/>
+
+### ContextMark
+
+<AutoTypeTable
+  path="src/registry/components/context-meter/context-meter.tsx"
+  name="ContextMark"
+/>
+
+## Accessibility
+
+- The bar is a `meter` with its value as text, such as "93k of 200k tokens".
+- Every part is also in the legend as text, so nothing depends on telling colors apart.
+- Thresholds are a list with their labels and token counts.
+- The bar changes size without animation when the user prefers reduced motion.

@@ -8,6 +8,12 @@ export const examples: Registry["items"] = [
   "ansi-agent-demo",
   "ansi-output-demo",
   "compaction-demo",
+  "agent-response-demo",
+  "context-meter-demo",
+  "trace-waterfall-demo",
+  "agent-tree-demo",
+  "patch-review-demo",
+  "touched-files-demo",
 ].map((name) => ({
   name,
   type: "registry:example",

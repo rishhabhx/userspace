@@ -1,0 +1,135 @@
+---
+title: Trace waterfall
+description: Every model call, tool call and subagent of a run, on one timeline.
+createdAt: 2026-12-02
+updatedAt: 2026-12-02
+new: true
+tags: [agents]
+---
+
+<ComponentPreview name="trace-waterfall-demo" />
+
+<DocDependencies name="trace-waterfall" />
+
+## Features
+
+- Spans nested under their parents, drawn against one time axis with round ticks.
+- Colors for agents, model calls, tool calls and retrieval, and red for failures.
+- Collapse any span with children to hide everything under it.
+- Select a span to see when it started, how long it took, its share of the run and any detail you attach.
+- Running spans grow to `now` and pulse.
+- Takes a flat list of spans, the shape most tracing tools export.
+
+## Installation
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add {{namespace}}/trace-waterfall
+```
+
+</TabsContent>
+
+<TabsContent value="prompt">
+
+<InstallPrompt name="trace-waterfall" />
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the dependency.</Step>
+
+```bash
+npm install lucide-react
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  name="trace-waterfall"
+  title="components/trace-waterfall.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+If the namespace is not configured in your `components.json` yet, see [Installing components](/docs/installing-components).
+
+## Usage
+
+```tsx
+import { TraceWaterfall } from "@/components/trace-waterfall"
+```
+
+```tsx
+<TraceWaterfall
+  spans={[
+    { id: "run", name: "answer", kind: "agent", start: 0, duration: 4200 },
+    {
+      id: "llm",
+      parentId: "run",
+      name: "plan",
+      kind: "model",
+      start: 0,
+      duration: 900,
+      detail: "1.2k tokens in",
+    },
+    {
+      id: "search",
+      parentId: "run",
+      name: "web_search",
+      kind: "retrieval",
+      start: 900,
+      duration: 1300,
+    },
+  ]}
+/>
+```
+
+Times are milliseconds from the start of the trace. For spans from OpenTelemetry, subtract the start time of the root span from each start time, and convert to milliseconds.
+
+### While it runs
+
+Leave out `duration` for spans that have not finished, and pass `now`, the milliseconds since the start, so they reach the present.
+
+```tsx
+<TraceWaterfall spans={spans} now={performance.now() - startedAt} />
+```
+
+## API reference
+
+### TraceWaterfall
+
+Also accepts every prop of `div`, except `children` and `onSelect`.
+
+<AutoTypeTable
+  path="src/registry/components/trace-waterfall/trace-waterfall.tsx"
+  name="TraceWaterfallOptions"
+/>
+
+### TraceSpan
+
+<AutoTypeTable
+  path="src/registry/components/trace-waterfall/trace-waterfall.tsx"
+  name="TraceSpan"
+/>
+
+## Accessibility
+
+- Every span is a button that reads its name, kind, start, duration and whether it failed.
+- Toggles say whether a span is expanded, and name the span they belong to.
+- The details of the selected span are announced when they change.
+- Bars and ticks are hidden from assistive technology, since the buttons carry the same information.
+- Running spans do not pulse when the user prefers reduced motion.

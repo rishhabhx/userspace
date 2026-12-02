@@ -3,6 +3,105 @@ import type { Registry } from "shadcn/schema"
 
 export const components: Registry["items"] = [
   {
+    name: "agent-response",
+    type: "registry:component",
+    title: "Agent response",
+    description:
+      "How an agent reached its answer: thinking, searches and tool calls, as they happen.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/agent-response/agent-response.tsx",
+        type: "registry:component",
+        target: "@components/agent-response.tsx",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
+    name: "context-meter",
+    type: "registry:component",
+    title: "Context meter",
+    description:
+      "What fills a context window, and where clearing and compaction start.",
+    files: [
+      {
+        path: "components/context-meter/context-meter.tsx",
+        type: "registry:component",
+        target: "@components/context-meter.tsx",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
+    name: "trace-waterfall",
+    type: "registry:component",
+    title: "Trace waterfall",
+    description:
+      "Every model call, tool call and subagent of a run, on one timeline.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/trace-waterfall/trace-waterfall.tsx",
+        type: "registry:component",
+        target: "@components/trace-waterfall.tsx",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
+    name: "agent-tree",
+    type: "registry:component",
+    title: "Agent tree",
+    description: "A lead agent and its subagents, with what each one is doing.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/agent-tree/agent-tree.tsx",
+        type: "registry:component",
+        target: "@components/agent-tree.tsx",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
+    name: "patch-review",
+    type: "registry:component",
+    title: "Patch review",
+    description:
+      "Changes an agent proposes, accepted or rejected one hunk at a time.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/patch-review/patch-review.tsx",
+        type: "registry:component",
+        target: "@components/patch-review.tsx",
+      },
+      {
+        path: "lib/parse-patch/parse-patch.ts",
+        type: "registry:lib",
+        target: "@lib/parse-patch.ts",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
+    name: "touched-files",
+    type: "registry:component",
+    title: "Touched files",
+    description:
+      "The files an agent read, edited, created and deleted, as a tree.",
+    dependencies: ["lucide-react"],
+    files: [
+      {
+        path: "components/touched-files/touched-files.tsx",
+        type: "registry:component",
+        target: "@components/touched-files.tsx",
+      },
+    ],
+    categories: ["agents"],
+  },
+  {
     name: "ansi-output",
     type: "registry:component",
     title: "ANSI output",
