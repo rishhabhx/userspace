@@ -18,30 +18,10 @@ const ITEMS: {
       "Who spoke when on a call, with talk-overs and long silences marked.",
   },
   {
-    name: "turn-latency",
-    title: "Turn latency",
-    description:
-      "How long a voice agent took to answer each turn, split into the steps it takes.",
-  },
-  {
-    name: "call-console",
-    title: "Call console",
-    description:
-      "A live call between a caller and a voice agent, with the controls to steer it.",
-    icons: true,
-  },
-  {
     name: "live-transcript",
     title: "Live transcript",
     description:
       "What both sides said as it is recognised, with interruptions, tool calls and silences in line.",
-    icons: true,
-  },
-  {
-    name: "call-fields",
-    title: "Call fields",
-    description:
-      "The details an agent needs from a call, filling in as it hears them.",
     icons: true,
   },
   {
@@ -52,28 +32,10 @@ const ITEMS: {
     icons: true,
   },
   {
-    name: "call-outcome",
-    title: "Call outcome",
-    description:
-      "What a call came to, with the result, the details captured and what happens next.",
-    icons: true,
-  },
-  {
     name: "call-flow",
     title: "Call flow",
     description:
       "The steps of an agent's script, with the path a call took drawn in.",
-  },
-  {
-    name: "call-board",
-    title: "Call board",
-    description: "A batch of outbound calls an agent is working through.",
-  },
-  {
-    name: "talk-balance",
-    title: "Talk balance",
-    description:
-      "How a call is shared, with who talks, how much silence, and who cuts in.",
   },
   {
     name: "tool-approval",
@@ -87,20 +49,6 @@ const ITEMS: {
     title: "Tool call stream",
     description:
       "A tool call as the model writes it, with arguments filling in, then the result or error.",
-    icons: true,
-  },
-  {
-    name: "parallel-calls",
-    title: "Parallel calls",
-    description:
-      "Tool calls running at once, which finished first, and the step that waits for them.",
-    icons: true,
-  },
-  {
-    name: "tool-servers",
-    title: "Tool servers",
-    description:
-      "Connected tool servers, their tools and inputs, and how each last call went.",
     icons: true,
   },
   {

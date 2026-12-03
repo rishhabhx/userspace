@@ -253,40 +253,6 @@ export const Index: Record<string, any> = {
     categories: ["agents"],
     meta: {"testing":true},
   },
-  "turn-latency": {
-    name: "turn-latency",
-    description: "How long a voice agent took to answer each turn, split into the steps it takes.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/turn-latency/turn-latency.tsx",
-      type: "registry:component",
-      target: "@components/turn-latency.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/turn-latency/turn-latency.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "turn-latency"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "call-console": {
-    name: "call-console",
-    description: "A live call between a caller and a voice agent, with the controls to steer it.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/call-console/call-console.tsx",
-      type: "registry:component",
-      target: "@components/call-console.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/call-console/call-console.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-console"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
   "live-transcript": {
     name: "live-transcript",
     description: "What both sides said as it is recognised, with interruptions, tool calls and silences in line.",
@@ -299,23 +265,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/components/live-transcript/live-transcript.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "live-transcript"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "call-fields": {
-    name: "call-fields",
-    description: "The details an agent needs from a call, filling in as it hears them.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/call-fields/call-fields.tsx",
-      type: "registry:component",
-      target: "@components/call-fields.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/call-fields/call-fields.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-fields"
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["agents"],
@@ -338,23 +287,6 @@ export const Index: Record<string, any> = {
     categories: ["agents"],
     meta: {"testing":true},
   },
-  "call-outcome": {
-    name: "call-outcome",
-    description: "What a call came to, with the result, the details captured and what happens next.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/call-outcome/call-outcome.tsx",
-      type: "registry:component",
-      target: "@components/call-outcome.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/call-outcome/call-outcome.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-outcome"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
   "call-flow": {
     name: "call-flow",
     description: "The steps of an agent's script, with the path a call took drawn in.",
@@ -367,40 +299,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/components/call-flow/call-flow.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-flow"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "call-board": {
-    name: "call-board",
-    description: "A batch of outbound calls an agent is working through.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/call-board/call-board.tsx",
-      type: "registry:component",
-      target: "@components/call-board.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/call-board/call-board.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-board"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "talk-balance": {
-    name: "talk-balance",
-    description: "How a call is shared, with who talks, how much silence, and who cuts in.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/talk-balance/talk-balance.tsx",
-      type: "registry:component",
-      target: "@components/talk-balance.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/talk-balance/talk-balance.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "talk-balance"
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["agents"],
@@ -435,40 +333,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/components/tool-call-stream/tool-call-stream.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-call-stream"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "parallel-calls": {
-    name: "parallel-calls",
-    description: "Tool calls running at once, which finished first, and the step that waits for them.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/parallel-calls/parallel-calls.tsx",
-      type: "registry:component",
-      target: "@components/parallel-calls.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/parallel-calls/parallel-calls.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "parallel-calls"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["agents"],
-    meta: {"testing":true},
-  },
-  "tool-servers": {
-    name: "tool-servers",
-    description: "Connected tool servers, their tools and inputs, and how each last call went.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/components/tool-servers/tool-servers.tsx",
-      type: "registry:component",
-      target: "@components/tool-servers.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/components/tool-servers/tool-servers.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-servers"
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["agents"],
@@ -746,40 +610,6 @@ export const Index: Record<string, any> = {
     categories: undefined,
     meta: undefined,
   },
-  "turn-latency-demo": {
-    name: "turn-latency-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/turn-latency-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/turn-latency-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "turn-latency-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "call-console-demo": {
-    name: "call-console-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/call-console-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/call-console-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-console-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
   "live-transcript-demo": {
     name: "live-transcript-demo",
     description: "",
@@ -792,23 +622,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/live-transcript-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "live-transcript-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "call-fields-demo": {
-    name: "call-fields-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/call-fields-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/call-fields-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-fields-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,
@@ -831,23 +644,6 @@ export const Index: Record<string, any> = {
     categories: undefined,
     meta: undefined,
   },
-  "call-outcome-demo": {
-    name: "call-outcome-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/call-outcome-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/call-outcome-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-outcome-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
   "call-flow-demo": {
     name: "call-flow-demo",
     description: "",
@@ -860,40 +656,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/call-flow-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-flow-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "call-board-demo": {
-    name: "call-board-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/call-board-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/call-board-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-board-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "talk-balance-demo": {
-    name: "talk-balance-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/talk-balance-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/talk-balance-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "talk-balance-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,
@@ -928,40 +690,6 @@ export const Index: Record<string, any> = {
     component: React.lazy(async () => {
       const mod = await import("@/registry/examples/tool-call-stream-demo.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-call-stream-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "parallel-calls-demo": {
-    name: "parallel-calls-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/parallel-calls-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/parallel-calls-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "parallel-calls-demo"
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: undefined,
-    meta: undefined,
-  },
-  "tool-servers-demo": {
-    name: "tool-servers-demo",
-    description: "",
-    type: "registry:example",
-    files: [{
-      path: "src/registry/examples/tool-servers-demo.tsx",
-      type: "registry:example",
-      target: "",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/tool-servers-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-servers-demo"
       return { default: mod.default || mod[exportName] }
     }),
     categories: undefined,
