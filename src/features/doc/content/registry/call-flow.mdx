@@ -1,0 +1,57 @@
+---
+title: Call flow
+description: The steps of an agent's script, with the path a call took drawn in.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="call-flow-demo" canReplay />
+
+<DocDependencies name="call-flow" />
+
+## Features
+
+- Lays out the script from the first step down, so you only list steps and where each can lead.
+- Draws the path the call took, with the current step marked.
+- Steps that loop back to an earlier one are noted instead of drawn across the chart.
+- Shows whether the call finished or failed at its last step.
+
+## Usage
+
+```tsx
+import { CallFlow } from "@/components/call-flow"
+```
+
+```tsx
+<CallFlow
+  steps={[
+    { id: "greet", label: "Greet", next: ["verify"] },
+    { id: "verify", label: "Verify caller", next: ["order", "handoff"] },
+    { id: "order", label: "Look up order", next: ["wrap"] },
+    { id: "handoff", label: "Hand to a person", next: ["wrap"] },
+    { id: "wrap", label: "Wrap up" },
+  ]}
+  path={["greet", "verify", "order"]}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/call-flow/call-flow.tsx"
+  name="CallFlowOptions"
+/>
+
+### FlowStep
+
+<AutoTypeTable
+  path="src/registry/components/call-flow/call-flow.tsx"
+  name="FlowStep"
+/>
+
+## Accessibility
+
+- The path is also given as an ordered list, with the current step marked.
+- Nothing animates when the user prefers reduced motion.

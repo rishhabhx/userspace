@@ -15,6 +15,14 @@ export const examples: Registry["items"] = [
   "patch-review-demo",
   "touched-files-demo",
   "sidebar-demo",
+  // Previews for the components in `components/_testing.ts`.
+  "conversation-lanes-demo",
+  "live-transcript-demo",
+  "call-handoff-demo",
+  "call-flow-demo",
+  "tool-approval-demo",
+  "tool-call-stream-demo",
+  "retry-trail-demo",
 ].map((name) => ({
   name,
   type: "registry:example",

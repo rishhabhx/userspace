@@ -26,6 +26,11 @@ const frontmatterSchema = z.strictObject({
   updatedAt: isoDate,
   /** Visible in development only. */
   draft: z.boolean().default(false),
+  /**
+   * Under review: visible locally and on preview deployments, never in
+   * production, and listed apart from the rest.
+   */
+  testing: z.boolean().default(false),
   pinned: z.boolean().default(false),
   new: z.boolean().default(false),
   tags: z.array(z.string()).default([]),

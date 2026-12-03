@@ -1,0 +1,57 @@
+---
+title: Conversation lanes
+description: Who spoke when on a call, with talk-overs and long silences marked.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="conversation-lanes-demo" canReplay />
+
+<DocDependencies name="conversation-lanes" />
+
+## Features
+
+- One lane for the agent and one for the caller, on a shared time axis.
+- Marks where one side talked over the other, and says who started it.
+- Marks silences longer than a threshold you choose.
+- Segments still being spoken run to a playhead at the current time.
+
+## Usage
+
+```tsx
+import { ConversationLanes } from "@/components/conversation-lanes"
+```
+
+```tsx
+<ConversationLanes
+  now={9400}
+  segments={[
+    { speaker: "agent", start: 0, end: 2600, text: "Hi, this is Ava." },
+    { speaker: "caller", start: 3100, end: 6800 },
+    { speaker: "agent", start: 6500 },
+  ]}
+/>
+```
+
+`findOverlaps` and `findGaps` are exported too, for when you need the same numbers elsewhere.
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/conversation-lanes/conversation-lanes.tsx"
+  name="ConversationLanesOptions"
+/>
+
+### SpeechSegment
+
+<AutoTypeTable
+  path="src/registry/components/conversation-lanes/conversation-lanes.tsx"
+  name="SpeechSegment"
+/>
+
+## Accessibility
+
+- Every segment and talk-over is also given as a list in text, so a screen reader gets the timeline.
+- Speech still in progress does not pulse when the user prefers reduced motion.

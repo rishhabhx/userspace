@@ -1,0 +1,55 @@
+---
+title: Tool approval
+description: An agent asking to run a tool, with what it would touch and input you can change first.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, tools]
+---
+
+<ComponentPreview name="tool-approval-demo" />
+
+<DocDependencies name="tool-approval" />
+
+## Features
+
+- The tool, its risk, and what running it would read, write, delete, reach or run.
+- The input as JSON you can edit before allowing it; invalid JSON blocks allowing.
+- Allow once, allow always or deny, then a one-line record of the decision and whether the input was changed.
+- Works on its own or with the decision held by your state.
+
+## Usage
+
+```tsx
+import { ToolApproval } from "@/components/tool-approval"
+```
+
+```tsx
+<ToolApproval
+  tool="issue_refund"
+  input={{ order: "481277", amount: 42.5, currency: "GBP" }}
+  effects={[{ kind: "write", target: "orders/481277" }]}
+  risk="high"
+  onDecision={(decision, input) => respond(decision, input)}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/tool-approval/tool-approval.tsx"
+  name="ToolApprovalOptions"
+/>
+
+### ToolEffect
+
+<AutoTypeTable
+  path="src/registry/components/tool-approval/tool-approval.tsx"
+  name="ToolEffect"
+/>
+
+## Accessibility
+
+- Escape denies, and Ctrl or Cmd with Enter allows once.
+- Invalid input is marked invalid and the error is tied to the field.
+- The decision is announced once made.

@@ -15,6 +15,7 @@ describe("parseFrontmatter", () => {
       createdAt: "2026-01-31",
       updatedAt: "2026-02-01",
       draft: false,
+      testing: false,
       tags: [],
     })
   })

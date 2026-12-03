@@ -1,0 +1,50 @@
+---
+title: Call handoff
+description: An agent passing a call to a person, with why, what it tells them, and how far it got.
+createdAt: 2026-12-03
+updatedAt: 2026-12-03
+testing: true
+tags: [agents, voice]
+---
+
+<ComponentPreview name="call-handoff-demo" canReplay />
+
+<DocDependencies name="call-handoff" />
+
+## Features
+
+- Warm handoffs brief the person before the caller joins; cold ones send the caller straight through.
+- The steps so far, with the current one marked and a failed one shown where it stopped.
+- The reason, the notes the person is given, and how long the caller has waited.
+- A cancel button while the handoff can still be stopped.
+
+## Usage
+
+```tsx
+import { CallHandoff } from "@/components/call-handoff"
+```
+
+```tsx
+<CallHandoff
+  from="Ava"
+  to={{ name: "Priya Shah", team: "Billing team" }}
+  mode="warm"
+  status="briefing"
+  reason="The caller wants a refund above what Ava can approve."
+  notes={["Order 481277, marked lost by the courier"]}
+  waited={42000}
+/>
+```
+
+## API reference
+
+<AutoTypeTable
+  path="src/registry/components/call-handoff/call-handoff.tsx"
+  name="CallHandoffOptions"
+/>
+
+## Accessibility
+
+- The steps are a list with the current one marked for assistive technology.
+- Status changes are announced.
+- Nothing animates when the user prefers reduced motion.

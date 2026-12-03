@@ -17,7 +17,7 @@ import { getDocsInReadingOrder } from "@/features/doc/data/documents"
 import { EMPTY_STATES, ROADMAP } from "@/features/doc/data/roadmap"
 import type { Doc } from "@/features/doc/types/document"
 
-import { DocList } from "./doc-list"
+import { CategorizedDocList } from "./categorized-doc-list"
 import { RoadmapList } from "./roadmap-list"
 
 export function getSectionMetadata(section: SectionId): Metadata {
@@ -87,6 +87,8 @@ export function SectionIndex({
   list?: React.ReactNode
 }) {
   const docs = getDocsInReadingOrder(section)
+  const ready = docs.filter((doc) => !doc.metadata.testing)
+  const testing = docs.filter((doc) => doc.metadata.testing)
   const { title, heading, description } = SECTIONS[section]
   const roadmap = ROADMAP[section]
 
@@ -111,10 +113,25 @@ export function SectionIndex({
 
       {children}
 
-      {docs.length > 0 ? (
-        (list ?? <DocList section={section} docs={docs} />)
+      {ready.length > 0 ? (
+        (list ?? <CategorizedDocList section={section} docs={ready} />)
       ) : (
         <EmptyState>{EMPTY_STATES[section]}</EmptyState>
+      )}
+
+      {testing.length > 0 && (
+        <section aria-labelledby="testing-title">
+          <div className="h-4" />
+          <div className="screen-line-top screen-line-bottom flex items-baseline justify-between gap-4 p-4">
+            <h2 id="testing-title" className="text-sm/none font-medium">
+              Testing
+            </h2>
+            <span className="font-mono text-xs/none text-muted-foreground">
+              not on the live site
+            </span>
+          </div>
+          <CategorizedDocList section={section} docs={testing} level={3} />
+        </section>
       )}
 
       <div className="h-4" />

@@ -5,6 +5,7 @@ import { format } from "date-fns"
 import type { SectionId } from "@/config/sections"
 import { docHref } from "@/config/sections"
 import { getReadingTime } from "@/lib/reading-time"
+import { cn } from "@/lib/utils"
 import type { Doc } from "@/features/doc/types/document"
 
 import { StatusBadge } from "./status-badge"
@@ -16,7 +17,7 @@ export function DocList({
 }: {
   section: SectionId
   docs: Doc[]
-  headingAs?: "h2" | "h3"
+  headingAs?: "h2" | "h3" | "h4"
 }) {
   return (
     <ul>
@@ -51,6 +52,10 @@ export function DocList({
 
 /** The kind of a registry item, or the release status of anything else. */
 function DocBadge({ doc }: { doc: Doc }) {
+  if (doc.metadata.testing) {
+    return <TestingBadge />
+  }
+
   const item = publishedItems.find(({ name }) => name === doc.slug)
 
   if (doc.section === "registry" && item) {
@@ -62,6 +67,20 @@ function DocBadge({ doc }: { doc: Doc }) {
   }
 
   return doc.metadata.status && <StatusBadge status={doc.metadata.status} />
+}
+
+export function TestingBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-muted-foreground",
+        className
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+      testing
+    </span>
+  )
 }
 
 function PostMeta({ doc }: { doc: Doc }) {

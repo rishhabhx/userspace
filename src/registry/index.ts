@@ -4,6 +4,7 @@ import { BRAND } from "@/config/site"
 import { absoluteUrl } from "@/lib/utils"
 
 import { components } from "./components/_registry"
+import { testing } from "./components/_testing"
 import { examples } from "./examples/_registry"
 import { hooks } from "./hooks/_registry"
 import { items } from "./items/_registry"
@@ -20,9 +21,12 @@ export const publishedItems: Registry["items"] = [
   ...items,
 ]
 
+/** Components under review: previewed in the docs, never published. */
+export const testingItems: Registry["items"] = testing
+
 export const registry = {
   name: BRAND.name,
   homepage: absoluteUrl("/registry"),
   // Examples drive the previews in the docs and are never published.
-  items: [...publishedItems, ...examples],
+  items: [...publishedItems, ...testingItems, ...examples],
 } satisfies Registry
