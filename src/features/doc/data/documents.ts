@@ -40,14 +40,10 @@ function readSection(section: SectionId): Doc[] {
 
 const SHOW_DRAFTS = process.env.NODE_ENV !== "production"
 
-// Vercel sets this at build time; a local build is never production here.
-const SHOW_TESTING = process.env.VERCEL_ENV !== "production"
-
 /** Every visible doc, pinned first, then newest first. */
 export const getAllDocs = cache((): Doc[] =>
   SECTION_IDS.flatMap(readSection)
     .filter((doc) => SHOW_DRAFTS || !doc.metadata.draft)
-    .filter((doc) => SHOW_TESTING || !doc.metadata.testing)
     .sort(
       (a, b) =>
         Number(b.metadata.pinned) - Number(a.metadata.pinned) ||

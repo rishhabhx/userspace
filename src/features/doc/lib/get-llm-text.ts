@@ -8,6 +8,7 @@ import remarkMdx from "remark-mdx"
 import { remarkComponent } from "@/lib/remark-component"
 import { remarkTypeTable } from "@/lib/remark-type-table"
 import { getDocContent } from "@/features/doc/lib/doc-content"
+import { TESTING_NOTICE } from "@/features/doc/lib/frontmatter"
 import type { Doc } from "@/features/doc/types/document"
 
 const processor = remark()
@@ -24,7 +25,7 @@ export async function getLLMText(doc: Doc) {
   return `# ${doc.metadata.title}
 
 ${doc.metadata.description}
-
+${doc.metadata.testing ? `\n${TESTING_NOTICE}\n` : ""}
 ${processed.value}
 
 Last updated on ${format(new Date(doc.metadata.updatedAt), "MMMM d, yyyy")}`

@@ -32,18 +32,21 @@ export async function GET(
 
   const { title, description } = SECTIONS[section]
 
-  const items = getDocs(section).map(({ slug, metadata }) => {
-    const url = absoluteUrl(docHref(section, slug))
-    const date = toISODateSafe(metadata.createdAt)
+  // A feed announces releases, and a component under review is not one yet.
+  const items = getDocs(section)
+    .filter((doc) => !doc.metadata.testing)
+    .map(({ slug, metadata }) => {
+      const url = absoluteUrl(docHref(section, slug))
+      const date = toISODateSafe(metadata.createdAt)
 
-    return `    <item>
+      return `    <item>
       <title>${escapeXml(metadata.title)}</title>
       <link>${url}</link>
       <guid>${url}</guid>
       <description>${escapeXml(metadata.description)}</description>
       ${date ? `<pubDate>${new Date(date).toUTCString()}</pubDate>` : ""}
     </item>`
-  })
+    })
 
   const feed = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">

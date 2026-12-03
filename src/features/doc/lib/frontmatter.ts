@@ -27,8 +27,8 @@ const frontmatterSchema = z.strictObject({
   /** Visible in development only. */
   draft: z.boolean().default(false),
   /**
-   * Under review: visible locally and on preview deployments, never in
-   * production, and listed apart from the rest.
+   * Under review: on the site, listed apart from the rest, but left out of
+   * the registry, the feeds and the home page until it ships.
    */
   testing: z.boolean().default(false),
   pinned: z.boolean().default(false),
@@ -50,6 +50,10 @@ const frontmatterSchema = z.strictObject({
 })
 
 export type DocMetadata = z.output<typeof frontmatterSchema>
+
+/** Shown wherever a doc with `testing` appears, for people and agents alike. */
+export const TESTING_NOTICE =
+  "Under review: not in the registry yet, so it can't be installed."
 
 /** Throws with the file name, so a typo in frontmatter fails the build. */
 export function parseFrontmatter(data: unknown, file: string): DocMetadata {

@@ -6,6 +6,7 @@ import { SITE_INFO } from "@/config/site"
 import { markdownResponse } from "@/lib/markdown-response"
 import { getDocsInReadingOrder } from "@/features/doc/data/documents"
 import { EMPTY_STATES } from "@/features/doc/data/roadmap"
+import { TESTING_NOTICE } from "@/features/doc/lib/frontmatter"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -33,7 +34,7 @@ export async function GET(
       ? docs
           .map(
             ({ slug, metadata }) =>
-              `- [${metadata.title}](${SITE_INFO.url}/${section}/${slug}.md): ${metadata.description}`
+              `- [${metadata.title}](${SITE_INFO.url}/${section}/${slug}.md): ${metadata.description}${metadata.testing ? ` ${TESTING_NOTICE}` : ""}`
           )
           .join("\n")
       : EMPTY_STATES[section]

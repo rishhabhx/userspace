@@ -127,7 +127,7 @@ export function SectionIndex({
               Testing
             </h2>
             <span className="font-mono text-xs/none text-muted-foreground">
-              not on the live site
+              not installable yet
             </span>
           </div>
           <CategorizedDocList section={section} docs={testing} level={3} />

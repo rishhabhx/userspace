@@ -19,7 +19,8 @@ export function SectionPanel({
   section: SectionId
   max?: number
 }) {
-  const docs = getDocs(section)
+  // The home page shows finished work; testing has its own group in the index.
+  const docs = getDocs(section).filter((doc) => !doc.metadata.testing)
   const { title, allLabel } = SECTIONS[section]
 
   const label =

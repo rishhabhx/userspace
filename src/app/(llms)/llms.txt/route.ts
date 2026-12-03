@@ -2,6 +2,7 @@ import { SECTION_IDS, SECTIONS } from "@/config/sections"
 import { BRAND, SITE_INFO } from "@/config/site"
 import { markdownResponse } from "@/lib/markdown-response"
 import { getDocsInReadingOrder } from "@/features/doc/data/documents"
+import { TESTING_NOTICE } from "@/features/doc/lib/frontmatter"
 
 const sections = SECTION_IDS.map((id) => {
   const docs = getDocsInReadingOrder(id)
@@ -12,7 +13,7 @@ const sections = SECTION_IDS.map((id) => {
 
   const links = docs.map(
     ({ slug, metadata }) =>
-      `- [${metadata.title}](${SITE_INFO.url}/${id}/${slug}.md): ${metadata.description}`
+      `- [${metadata.title}](${SITE_INFO.url}/${id}/${slug}.md): ${metadata.description}${metadata.testing ? ` ${TESTING_NOTICE}` : ""}`
   )
 
   return `## ${SECTIONS[id].title}\n\n${links.join("\n")}`
