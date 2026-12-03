@@ -4,7 +4,7 @@
 
 "use client"
 
-import { memo, useEffect, useRef } from "react"
+import { Fragment, memo, useEffect, useRef } from "react"
 import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -114,7 +114,16 @@ type MenuItem<T extends string = string> = {
   isNew?: boolean
 }
 
-export function SidebarContent({ items }: { items: MenuItem<Route>[] }) {
+export type MenuGroup<T extends string = string> = {
+  key: string
+  /** Leave out for a list without groups. */
+  title?: string
+  /** Marks the group as under review, as the index page does. */
+  testing?: boolean
+  items: MenuItem<T>[]
+}
+
+export function SidebarContent({ groups }: { groups: MenuGroup<Route>[] }) {
   const pathname = usePathname()
 
   const itemActiveRef = useRef<HTMLAnchorElement | null>(null)
@@ -143,16 +152,39 @@ export function SidebarContent({ items }: { items: MenuItem<Route>[] }) {
         } as React.CSSProperties
       }
     >
-      {items.map((item, index) => (
-        <SidebarMenuItem
-          key={item.href}
-          ref={item.href === pathname ? itemActiveRef : undefined}
-          title={item.title}
-          href={item.href}
-          isNew={item.isNew}
-          isActive={item.href === pathname}
-          isLast={index === items.length - 1}
-        />
+      {groups.map((group, groupIndex) => (
+        <Fragment key={group.key}>
+          {group.title && (
+            <p
+              className={cn(
+                "mb-2.5 flex items-center gap-1.5 font-mono text-xs/none text-muted-foreground",
+                groupIndex > 0 && "mt-5"
+              )}
+            >
+              {group.title}
+              {group.testing && (
+                <>
+                  <span
+                    className="size-1.5 rounded-full bg-amber-500"
+                    aria-hidden
+                  />
+                  <span className="sr-only"> (testing)</span>
+                </>
+              )}
+            </p>
+          )}
+          {group.items.map((item, index) => (
+            <SidebarMenuItem
+              key={item.href}
+              ref={item.href === pathname ? itemActiveRef : undefined}
+              title={item.title}
+              href={item.href}
+              isNew={item.isNew}
+              isActive={item.href === pathname}
+              isLast={index === group.items.length - 1}
+            />
+          ))}
+        </Fragment>
       ))}
     </div>
   )

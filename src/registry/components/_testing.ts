@@ -9,6 +9,8 @@ const ITEMS: {
   name: string
   title: string
   description: string
+  /** One of `CATEGORIES` in `registry/categories.ts`. */
+  category: "voice" | "tools"
   icons?: boolean
 }[] = [
   {
@@ -16,12 +18,14 @@ const ITEMS: {
     title: "Conversation lanes",
     description:
       "Who spoke when on a call, with talk-overs and long silences marked.",
+    category: "voice",
   },
   {
     name: "live-transcript",
     title: "Live transcript",
     description:
       "What both sides said as it is recognised, with interruptions, tool calls and silences in line.",
+    category: "voice",
     icons: true,
   },
   {
@@ -29,6 +33,7 @@ const ITEMS: {
     title: "Call handoff",
     description:
       "An agent passing a call to a person, with why, what it tells them, and how far it got.",
+    category: "voice",
     icons: true,
   },
   {
@@ -36,12 +41,14 @@ const ITEMS: {
     title: "Call flow",
     description:
       "The steps of an agent's script, with the path a call took drawn in.",
+    category: "voice",
   },
   {
     name: "tool-approval",
     title: "Tool approval",
     description:
       "An agent asking to run a tool, with what it would touch and input you can change first.",
+    category: "tools",
     icons: true,
   },
   {
@@ -49,6 +56,7 @@ const ITEMS: {
     title: "Tool call stream",
     description:
       "A tool call as the model writes it, with arguments filling in, then the result or error.",
+    category: "tools",
     icons: true,
   },
   {
@@ -56,12 +64,13 @@ const ITEMS: {
     title: "Retry trail",
     description:
       "Every attempt at one step, with failures, waits between retries, fallbacks and the result.",
+    category: "tools",
     icons: true,
   },
 ]
 
 export const testing: Registry["items"] = ITEMS.map(
-  ({ name, title, description, icons }) => ({
+  ({ name, title, description, category, icons }) => ({
     name,
     type: "registry:component",
     title,
@@ -74,7 +83,7 @@ export const testing: Registry["items"] = ITEMS.map(
         target: `@components/${name}.tsx`,
       },
     ],
-    categories: ["agents"],
+    categories: [category],
     meta: { testing: true },
   })
 )

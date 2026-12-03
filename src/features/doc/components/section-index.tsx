@@ -17,7 +17,7 @@ import { getDocsInReadingOrder } from "@/features/doc/data/documents"
 import { EMPTY_STATES, ROADMAP } from "@/features/doc/data/roadmap"
 import type { Doc } from "@/features/doc/types/document"
 
-import { DocList } from "./doc-list"
+import { CategorizedDocList } from "./categorized-doc-list"
 import { RoadmapList } from "./roadmap-list"
 
 export function getSectionMetadata(section: SectionId): Metadata {
@@ -114,7 +114,7 @@ export function SectionIndex({
       {children}
 
       {ready.length > 0 ? (
-        (list ?? <DocList section={section} docs={ready} />)
+        (list ?? <CategorizedDocList section={section} docs={ready} />)
       ) : (
         <EmptyState>{EMPTY_STATES[section]}</EmptyState>
       )}
@@ -130,7 +130,7 @@ export function SectionIndex({
               not on the live site
             </span>
           </div>
-          <DocList section={section} docs={testing} headingAs="h3" />
+          <CategorizedDocList section={section} docs={testing} level={3} />
         </section>
       )}
 

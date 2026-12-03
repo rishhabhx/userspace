@@ -250,7 +250,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "conversation-lanes"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["voice"],
     meta: {"testing":true},
   },
   "live-transcript": {
@@ -267,7 +267,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "live-transcript"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["voice"],
     meta: {"testing":true},
   },
   "call-handoff": {
@@ -284,7 +284,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-handoff"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["voice"],
     meta: {"testing":true},
   },
   "call-flow": {
@@ -301,7 +301,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "call-flow"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["voice"],
     meta: {"testing":true},
   },
   "tool-approval": {
@@ -318,7 +318,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-approval"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["tools"],
     meta: {"testing":true},
   },
   "tool-call-stream": {
@@ -335,7 +335,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "tool-call-stream"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["tools"],
     meta: {"testing":true},
   },
   "retry-trail": {
@@ -352,7 +352,7 @@ export const Index: Record<string, any> = {
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || "retry-trail"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["agents"],
+    categories: ["tools"],
     meta: {"testing":true},
   },
   "terminal-demo": {

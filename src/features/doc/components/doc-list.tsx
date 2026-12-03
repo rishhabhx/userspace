@@ -17,7 +17,7 @@ export function DocList({
 }: {
   section: SectionId
   docs: Doc[]
-  headingAs?: "h2" | "h3"
+  headingAs?: "h2" | "h3" | "h4"
 }) {
   return (
     <ul>
