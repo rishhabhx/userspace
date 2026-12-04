@@ -41,6 +41,7 @@ import { Diagram } from "@/registry/components/diagram"
 import { AutoTypeTable } from "@/features/doc/components/auto-type-table"
 import { DocDependencies } from "@/features/doc/components/doc-dependencies"
 import { InstallPrompt } from "@/features/doc/components/install-prompt"
+import { McpIllustration } from "@/features/doc/components/mcp-illustration"
 
 import { Callout } from "./callout"
 import { CodeTabs } from "./code-tabs"
@@ -72,6 +73,7 @@ const components: MDXRemoteProps["components"] = {
   CodeTabs,
   Callout,
   Diagram,
+  McpIllustration,
   Steps: ({ className, ...props }: React.ComponentProps<"div">) => (
     <div
       className={cn(
