@@ -1,0 +1,105 @@
+---
+title: arco
+description: Parallel coding agents, orchestrated. Claude Code, Codex, OpenCode and others side by side, each in its own git worktree, from one terminal.
+createdAt: 2026-12-05
+updatedAt: 2026-12-15
+tags: [agents, git, terminal]
+status: beta
+npm: arcocode
+repo: rishhabhx/arco-code
+license: MIT
+compatibility: [Windows, macOS, Linux]
+---
+
+A coding agent works on one task at a time. Running several at once means several terminals, several branches, and remembering which one is waiting on you. arco runs them side by side, each in its own git worktree and branch, and keeps all of them in one dashboard.
+
+## Features
+
+- **Parallel by default.** Every agent works in its own worktree and branch, so agents never step on each other.
+- **Everything in view.** Who is working, waiting for you, finished or failed, with live terminals, diffs, tokens, cost and plan limits.
+- **The real agents.** Each agent runs its own interface in a real terminal. Attach from any terminal; agents keep running when you close every view, and carry on where they were when arco restarts or updates.
+- **Nothing slips past.** A desktop notification, the terminal's bell or your phone (through ntfy) when an agent needs you or finishes. Agents started in other terminals and editors show up too, and you can adopt one to continue it in arco.
+- **Review, then land.** Every turn is a checkpoint you can inspect or rewind to. Agents review each other's work, conflicts are predicted before you merge, and merge, sync, stack and pull requests are one command each. arco watches each pull request and sends a failed check, a conflict or a reviewer's comment back to its agent.
+- **Every account.** Several logins per provider. A conversation moves to another account or model mid-task, and an agent that hits its plan's limit picks up again when the limit resets, or goes on with the next account or agent.
+- **Agents that delegate.** Any agent can start sub-agents of any other kind, on any of your accounts, through arco's tools. `arco mcp install` gives the Claude Code, Codex or OpenCode you already use arco's tools too, to start, watch, review and merge its sessions.
+- **Local and private.** Everything runs on your machine, with no account and no telemetry.
+
+## Installation
+
+```bash
+# with Node.js
+npm install -g arcocode
+```
+
+```bash
+# without Node.js, on macOS and Linux
+curl -fsSL https://cdn.jsdelivr.net/npm/arcocode/install.sh | sh
+```
+
+```powershell
+# without Node.js, on Windows
+irm https://cdn.jsdelivr.net/npm/arcocode/install.ps1 | iex
+```
+
+arco is one executable per platform: Windows, macOS and Linux, on x64 and arm64. The `arcocode` package picks the right one for your machine. To try it once, run `npx arcocode`, and `arco update` updates any install.
+
+arco needs git and at least one coding agent, installed and signed in. `arco doctor` checks everything.
+
+## Quick start
+
+```bash
+cd your-repo
+arco                                                 # open the dashboard
+arco new "fix the flaky auth test"                   # start an agent in a new worktree
+arco new "add pagination" --agent codex --review     # another agent reviews it when done
+arco new "fix the flaky test" --agents claude,codex  # the same task, each in its own worktree
+arco ls                                              # every session, including ones arco didn't start
+arco attach <id>                                     # work in its terminal (Ctrl+] detaches)
+arco conflicts                                       # overlapping files and predicted conflicts
+arco merge <id>                                      # land the work
+```
+
+Commands are built for scripts and agents as much as for people: `--json` prints one JSON document, and exit codes are 0 (done), 1 (failed) and 2 (usage error).
+
+## Agents
+
+| Agent              | Command    |
+| ------------------ | ---------- |
+| Claude Code        | `claude`   |
+| Codex              | `codex`    |
+| OpenCode           | `opencode` |
+| Google Antigravity | `agy`      |
+| Grok Build         | `grok`     |
+| fx (macOS, Linux)  | `fx`       |
+
+`arco new --acp` runs an agent over the [Agent Client Protocol](https://agentclientprotocol.com) instead of its terminal interface, so arco answers its permission prompts and knows its exact status.
+
+## Configuration
+
+A repository's `arco.toml` is shared with everyone who works on it:
+
+```toml
+[worktree]
+copy = ["certs/dev.pem"] # untracked files copied into each new worktree
+setup = "bun install"    # runs before the agent starts
+base = "main"            # the branch new worktrees start from
+
+[review]
+agent = "auto"           # a different provider reviews by default
+```
+
+Pipelines (build, review, fix, land, best-of-N), project scripts and schedules live there too. Personal settings are in `~/.arco/config.toml`.
+
+## How it works
+
+One process per user, the daemon, owns every agent's terminal. The `arco` command, the dashboard, `arco attach` and the hooks agents run are its clients, and talk to it over a local socket in length-prefixed frames. Closing a client never stops an agent, and after a restart the daemon starts again the ones that were running. What arco keeps is a SQLite store in `~/.arco`.
+
+The daemon also reads the records agents keep on disk. That is how arco shows agents it didn't start, and where usage and plan limits come from.
+
+The CLI, the daemon and the dashboard are TypeScript on Bun; the dashboard is drawn with OpenTUI and Solid. The hook agents run on every prompt and turn is a small Rust program, which starts in a few milliseconds. A Rust port of the daemon, held to the same protocol and end-to-end tests, is in progress on its own branch.
+
+## In progress
+
+Remote access is on the main branch and not released yet. `arco pair` makes a one-time link, and a phone or another computer then runs this machine's sessions, from the terminal or from a web app. A relay makes a machine reachable without opening a port, and it forwards connections without being able to read them: they are encrypted end to end with the host's key. You can run the relay yourself, on Bun or on Cloudflare Workers.
+
+What changed in each release is in the [changelog](https://github.com/rishhabhx/arco-code/blob/main/CHANGELOG.md).

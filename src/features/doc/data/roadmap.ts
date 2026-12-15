@@ -38,10 +38,6 @@ export const ROADMAP: Partial<Record<SectionId, RoadmapItem[]>> = {
     },
   ],
   tools: [
-    {
-      name: "Agent orchestrator",
-      description: "Run coding agents in parallel.",
-    },
     { name: "Worktree CLI", description: "Manage git worktrees." },
     { name: "Agent monitor", description: "A dashboard for coding agents." },
     {
