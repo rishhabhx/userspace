@@ -1,0 +1,65 @@
+---
+title: arcocode
+description: arco on npm. One install, and the arco executable built for your platform.
+createdAt: 2026-12-05
+updatedAt: 2026-12-15
+tags: [agents, cli]
+status: beta
+npm: arcocode
+repo: rishhabhx/arco-code
+license: MIT
+compatibility: [Node.js >= 18, Windows, macOS, Linux]
+---
+
+The npm package of [arco](/tools/arco), which runs coding agents in parallel, each in its own git worktree. It installs the `arco` command.
+
+## Installation
+
+```bash
+# globally, for the arco command
+npm install -g arcocode
+```
+
+```bash
+# once, without installing
+npx arcocode
+```
+
+## What is in the package
+
+arco is a compiled executable, so `arcocode` itself holds little: a launcher, `bin/arco.js`, and the install scripts. The executables are packages of their own, one per platform, listed as optional dependencies. npm downloads only the one your machine can run.
+
+| Package                      | Platform             |
+| ---------------------------- | -------------------- |
+| `@arcocode/win32-x64`        | Windows, x64         |
+| `@arcocode/win32-arm64`      | Windows, arm64       |
+| `@arcocode/darwin-x64`       | macOS, Intel         |
+| `@arcocode/darwin-arm64`     | macOS, Apple silicon |
+| `@arcocode/linux-x64`        | Linux, x64 (glibc)   |
+| `@arcocode/linux-arm64`      | Linux, arm64 (glibc) |
+| `@arcocode/linux-x64-musl`   | Linux, x64 (musl)    |
+| `@arcocode/linux-arm64-musl` | Linux, arm64 (musl)  |
+
+The launcher finds the package for the platform, the architecture and, on Linux, the C library, then runs its executable with the same arguments. It passes on signals and exits with the executable's code. An install made with `--omit=optional` has no executable, and `arco` says so. `ARCO_BINARY` points the launcher at another one.
+
+## Without Node.js
+
+The install scripts download the same platform package from the npm registry, check it against the registry's checksum, and put `arco` in `~/.local/bin`, or in `ARCO_INSTALL_DIR`. They leave `PATH` alone and print the command that adds the folder to it.
+
+```bash
+# macOS and Linux
+curl -fsSL https://cdn.jsdelivr.net/npm/arcocode/install.sh | sh
+```
+
+```powershell
+# Windows
+irm https://cdn.jsdelivr.net/npm/arcocode/install.ps1 | iex
+```
+
+To install a particular version, pass it to the script: `sh -s -- 0.2.7`.
+
+## Updating
+
+`arco update` updates any install, whichever way it was made. The dashboard says when a newer arco is out, and can update and restart on it for you.
+
+Versions follow [Semantic Versioning](https://semver.org), and the [changelog](https://github.com/rishhabhx/arco-code/blob/main/CHANGELOG.md) says what changed in each.

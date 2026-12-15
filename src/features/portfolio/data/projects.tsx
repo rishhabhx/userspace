@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
 - a daemon owns every agent's terminal, so agents keep running when the dashboard closes and carry on where they were after arco restarts or updates.
 - review, then land: a checkpoint per turn, agents reviewing each other, conflicts predicted before you merge, and pull requests it watches, sending failed checks and review comments back to their agent.
 - several accounts per provider: an agent that hits its plan's limit picks up again when the limit resets, or goes on with the next account or agent, given the whole conversation.
-- one executable per platform for windows, macos and linux, on npm as [arcocode](https://www.npmjs.com/package/arcocode). [more about arco](/tools/arco).
+- one executable per platform for windows, macos and linux, on npm as [arcocode](/packages/arcocode). [more about arco](/tools/arco).
 - in progress: remote access from a phone or browser, through a relay that can't read what passes through it.`,
     icon: <PickaxeIcon />,
     isExpanded: true,
