@@ -18,7 +18,7 @@ export const CONTRIBUTIONS: Contribution[] = [
       "fix(formatter): reject remote file URLs for Volcengine audio on POSIX",
     href: "https://github.com/agentscope-ai/agentscope/pull/4462",
     date: "2026-12-01",
-    state: "open",
+    state: "merged",
   },
   {
     repo: "payloadcms/payload",
